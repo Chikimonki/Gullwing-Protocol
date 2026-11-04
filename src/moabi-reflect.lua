@@ -43,7 +43,18 @@ local function size_of(path)
     return size
 end
 
+local sha_mod = nil
+do
+    local ok, mod = pcall(require, "moabi-sha256")
+    if ok then sha_mod = mod end
+end
+
 local function sha256(path)
+    if sha_mod then
+        local h = sha_mod.sha256_file(path)
+        if h then return h end
+    end
+    -- fallback to sha256sum if the module is missing or failed
     local p = io.popen("sha256sum " .. quote(path) .. " 2>/dev/null")
     if not p then return "unknown" end
     local line = p:read("*l") or ""
@@ -285,10 +296,9 @@ local function classify(model_path, vector)
     local average =
         k > 0 and distance_sum / k or math.huge
 
-    local threshold =
-        tonumber(model.anomaly_threshold)
+    local raw_threshold = tonumber(model.anomaly_threshold)
         or (model.info and tonumber(model.info.anomaly_threshold))
-        or 7.5
+    local threshold = (raw_threshold and raw_threshold > 0) and raw_threshold or 7.5
 
     return {
         available = true,
@@ -440,6 +450,15 @@ local function reflect_pe(target)
         libraries[dll] = true
     end
 
+        local readings_start = now_ms()
+    local ok_rd, readings_mod = pcall(require, "moabi-readings")
+    if ok_rd and readings_mod and readings_mod.analyze then
+        local r = readings_mod.analyze(target)
+        if r then
+            ev.set_readings(e, r, "moabi-readings", now_ms() - readings_start)
+        end
+    end
+
     ev.set_semantics(e, {
         libraries = libraries,
         dlls = pe.dll_list or {},
@@ -516,7 +535,6 @@ local function main()
         elseif arg[i]=="--json" then json_out=true
         elseif arg[i]=="--deep-memory" then deep_memory=true
         elseif arg[i]=="--containment" then containment=true
-        elseif arg[i]=="--containment" then containment=true
         elseif arg[i]=="--model" and arg[i+1] then model_path=arg[i+1]; i=i+1
         end
         i=i+1
@@ -553,6 +571,15 @@ local function main()
 
     local ml_result, ml_time =
         classify(model_path, static.vec)
+    
+    local readings_start = now_ms()
+    local ok_rd, readings_mod = pcall(require, "moabi-readings")
+    if ok_rd and readings_mod and readings_mod.analyze then
+        local r = readings_mod.analyze(target)
+        if r then
+            ev.set_readings(e, r, "moabi-readings", now_ms() - readings_start)
+        end
+    end
 
     ev.set_ml(e, ml_result, "moabi-ml/inline", ml_time)
 

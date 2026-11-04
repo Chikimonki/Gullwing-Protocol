@@ -10,3 +10,20 @@ reports/
 # Large files (use Git LFS or download separately)
 *.iso
 src/bin/syft
+
+# Generated corpus evidence — not source
+reports/
+reports-corpus-v1/
+reports-python311-corpus/
+reports-ullwing-corpus/
+
+# Editor and backup files
+*.swp
+*.swo
+*.save
+.README.md.swp
+
+# Test files — keep only the paper's artifacts
+src/testfiles/*
+!src/testfiles/ls-zip
+!src/testfiles/ls-chimera

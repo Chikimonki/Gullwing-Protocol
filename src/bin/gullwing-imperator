@@ -67,6 +67,11 @@ local COMMANDS = {
         usage = "view CDX_JSON_FILE",
         module = "moabi-view",
     },
+    readings = {
+        help   = "Two-reading structural analysis — polyglot detection",
+        usage  = "readings TARGET",
+        module = "moabi-readings",
+    },
 }
 
 -- ============================================================================

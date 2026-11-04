@@ -1,11 +1,11 @@
 local M = {}
-local LAYER_NAMES = {"identity","structure","semantics","entropy_profile","ml","runtime","memory","memory_differential"}
+local LAYER_NAMES = {"identity","structure","readings","semantics","entropy_profile","ml","runtime","memory","memory_differential"}
 
 function M.new(target_path)
     return {
         _meta = { target=target_path or "unknown", created=os.time(), analyzer_version="2.0",
                   layers_completed={}, layer_timings={}, layer_sources={} },
-        identity=nil, structure=nil, semantics=nil, entropy_profile=nil, ml=nil, runtime=nil, memory=nil, memory_differential=nil, convergence=nil,
+        identity=nil, structure=nil, semantics=nil, entropy_profile=nil, ml=nil, runtime=nil, memory=nil, memory_differential=nil, readings=nil, convergence=nil,
     }
 end
 
@@ -23,11 +23,13 @@ function M.set_ml(e, d, s, ms) set_layer(e, "ml", d, s or "moabi-ml", ms) end
 function M.set_runtime(e, d, s, ms) set_layer(e, "runtime", d, s or "strace", ms) end
 function M.set_memory(e, d, s, ms) set_layer(e, "memory", d, s or "moabi-memory", ms) end
 function M.set_memory_differential(e, d, s, ms) set_layer(e, "memory_differential", d, s or "moabi-memory", ms) end
+function M.set_readings(e, d, s, ms) set_layer(e, "readings", d, s or "moabi-readings", ms) end
 
 function M.converge(e)
     local risk_score, novelty_score, novelty_ratio = 0, 0, 0
     local signals = {}
     local st, sem, ml, rt, ep, mm, md = e.structure, e.semantics, e.ml, e.runtime, e.entropy_profile, e.memory, e.memory_differential
+    local rd = e.readings
 
     local function risk_sig(txt, w) w=w or 1; risk_score=risk_score+w; signals[#signals+1]=txt end
 
@@ -65,6 +67,17 @@ function M.converge(e)
         if md.unpack_detected then risk_sig("post-unpack execution proven (disk vs memory entropy divergence)", 4)
         elseif md.max_entropy_drop and md.max_entropy_drop > 1.5 then risk_sig("significant entropy divergence between disk and memory", 2) end
     end
+ 
+    if rd and rd.polyglot and (rd.reader_count or 0) > 1 then
+        local names = table.concat(rd.readers or {}, ",")
+        if (rd.overlap_bytes or 0) > 0 then
+            risk_sig(string.format(
+                "byte ambiguity: %d bytes claimed by multiple readers (%s)",
+                rd.overlap_bytes, names), 3)
+        else
+            risk_sig("polyglot: coherent under readers [" .. names .. "]", 2)
+        end
+    end
 
     if ml and ml.exact_match then signals[#signals+1] = "exact training identity (known sample)" end
 
@@ -89,6 +102,23 @@ function M.print_report(e)
     print(line); print("  MOABI EVIDENCE — CONVERGENT REFLECTION"); print(line); print()
     if e.identity then print("  [IDENTITY]"); print("    Path:       " .. tostring(e.identity.path or e._meta.target)); print("    Size:       " .. tostring(e.identity.size or "?") .. " bytes"); if e.identity.sha256 then print("    SHA-256:    " .. e.identity.sha256) end; print("    Executable: " .. tostring(e.identity.executable)); print() end
     if e.structure then print("  [STRUCTURE]"); print("    ELF:        " .. tostring(e.structure.is_elf)); if e.structure.is_elf then print("    Class:      " .. tostring(e.structure.elf_class or "?")); print("    Type:       " .. tostring(e.structure.elf_type or "?")); print("    Sections:   " .. tostring(e.structure.section_count or 0)); print("    Imports:    " .. tostring(e.structure.import_count or 0)); print("    Exports:    " .. tostring(e.structure.export_count or 0)); print("    Debug:      " .. tostring(e.structure.has_debug or false)) end; print() end
+    if e.readings then
+    print("  [READINGS]")
+    local rd = e.readings
+    print("    Polyglot:   " .. tostring(rd.polyglot or false))
+    if rd.readers and #rd.readers > 0 then
+        print("    Readers:    " .. table.concat(rd.readers, ", "))
+    end
+    print(string.format("    Overlap:    %d bytes  (%d conflicts)",
+        rd.overlap_bytes or 0, rd.conflict_count or 0))
+    for _, reg in ipairs(rd.regions or {}) do
+        if reg.class == "overlap" then
+            print(string.format("      0x%08X-0x%08X  [%s]",
+                reg.start, reg.stop, table.concat(reg.readers, ",")))
+        end
+    end
+    print()
+end
     if e.semantics then print("  [SEMANTICS]"); if e.semantics.libraries then local libs={}; for k,v in pairs(e.semantics.libraries) do if v then libs[#libs+1]=k end end; table.sort(libs); print("    Libraries:  " .. (#libs>0 and table.concat(libs, ", ") or "none")) end; print() end
     if e.ml then print("  [ML VERDICT]"); print("    Class:      " .. tostring(e.ml.class or "?")); print("    Confidence: " .. tostring(e.ml.confidence or 0) .. "%"); print("    Anomaly:    " .. tostring(e.ml.anomaly or false)); print() end
     if e.runtime then print("  [RUNTIME]"); local r=e.runtime; if r.attempted == false then print("    " .. tostring(r.reason or "not attempted")); elseif r.total then print(string.format("    Syscalls:   %d total, %d unique", r.total, r.unique or 0)); print(string.format("    Entropy:    %.4f", r.entropy or 0)); print(string.format("    Network:    %d (%.1f%%)", r.net_count or 0, (r.net_ratio or 0)*100)); print(string.format("    File I/O:   %d (%.1f%%)", r.file_count or 0, (r.file_ratio or 0)*100)); print(string.format("    execve:     %d", r.exec_count or 0)) end; print() end
@@ -123,7 +153,7 @@ local function jval(v)
     end; return "null"
 end
 
-function M.to_json(e) return jval({identity=e.identity, structure=e.structure, semantics=e.semantics, entropy_profile=e.entropy_profile, ml=e.ml, runtime=e.runtime, memory=e.memory, memory_differential=e.memory_differential, convergence=e.convergence}) end
+function M.to_json(e) return jval({identity=e.identity, structure=e.structure, semantics=e.semantics, entropy_profile=e.entropy_profile, ml=e.ml, runtime=e.runtime, memory=e.memory, memory_differential=e.memory_differential, readings=e.readings, convergence=e.convergence}) end
 function M.write_json(e, path) local f=io.open(path, "w"); if not f then return nil end; f:write(M.to_json(e)); f:write("\n"); f:close(); return true end
 
 return M
