@@ -27,3 +27,4 @@ reports-ullwing-corpus/
 src/testfiles/*
 !src/testfiles/ls-zip
 !src/testfiles/ls-chimera
+.aider*
