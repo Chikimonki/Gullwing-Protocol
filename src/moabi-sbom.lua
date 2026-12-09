@@ -23,6 +23,20 @@ local function shq(s) return "'" .. tostring(s):gsub("'", "'\\''") .. "'" end
 local function file_exists(p) local f=io.open(p,"rb"); if f then f:close() return true end; return false end
 local function file_size(p) local f=io.open(p,"rb"); if not f then return 0 end; local n=f:seek("end") or 0; f:close(); return n end
 local function sha256(p) local h=io.popen("sha256sum "..shq(p).." 2>/dev/null"); local r=(h:read("*a") or ""):match("^(%x+)"); h:close(); return r end
+-- Parse DT_NEEDED entries directly from the ELF dynamic section.
+-- readelf -d prints one line per DT_NEEDED:
+--   0x0000000000000001 (NEEDED)  Shared library: [libc.so.6]
+local function dt_needed(path)
+    local needed = {}
+    local h = io.popen("readelf -d " .. shq(path) .. " 2>/dev/null")
+    if not h then return needed end
+    for line in h:lines() do
+        local lib = line:match("%(NEEDED%).-%[([^%]]+)%]")
+        if lib then needed[#needed + 1] = lib end
+    end
+    h:close()
+    return needed
+end
 
 -- Extract library dependencies by piping reflect's JSON into Python
 local function get_dependencies(path)
@@ -83,7 +97,17 @@ local function component_for(path)
     -- Get dependencies for ELF files
     local deps = {}
     if fmt == "elf" then
-        deps = get_dependencies(path)
+        for _, lib_name in ipairs(dt_needed(path)) do
+            local lib_path = "/lib/x86_64-linux-gnu/" .. lib_name
+            if not file_exists(lib_path) then
+                lib_path = "/usr/lib/x86_64-linux-gnu/" .. lib_name
+            end
+            deps[#deps + 1] = {
+                name = lib_name,
+                path = lib_path,
+                sha256 = sha256(lib_path) or "unknown",
+            }
+        end
     end
 
     -- Build component with CRA-required fields

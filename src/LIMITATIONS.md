@@ -129,50 +129,6 @@ claim. When a diverse, labelled, held-out corpus exists for binary
 structure, the ML layer becomes an analytical contribution. Until
 then, its contribution is architectural.
 
-## L-005: Two-reading polyglot discrimination verified on ELF+ZIP fixtures
-
-**Verified:** 2026-11-28
-
-**Paper reference.** The theoretical basis and corpus-scale results are in
-`docs/Two-Reading-Binary-Analysis-by-P.pdf` (Cooney, 2026): a two-reading
-comparator built on a reader abstraction that emits byte-range claims,
-applied to 53,509 files from a stock Python 3.11 installation, finding
-55 PE+ZIP polyglots — none of which `file(1)`, `unzip`, or Python's
-`zipfile` reports as multi-typed. That paper establishes the *concept* and
-the *corpus result*. This entry documents the *implementation* of that
-concept inside the current 9-layer Gullwing tree, and the reproducible
-test that proves it works.
-
-**Result.** `moabi-reflect` on two 11 MB ELF+ZIP fixtures:
-
-| Fixture | Readers | Overlap | Conflicts | Risk | Novelty |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `ls-zip` (coherent polyglot) | elf, zip | 0 bytes | 0 | NOTABLE (2) | EXTREME (63.49×) |
-| `ls-chimera` (contested polyglot) | elf, zip | 57 bytes | 1 | SUSPICIOUS (3) | EXTREME (63.49×) |
-
-The 57-byte overlap in `ls-chimera` occurs at `0x00AD30D7–0x00AD310F`,
-matching the paper's reported central-directory/section-header overlap
-class (L-003). The clean `ls-zip` is classified NOTABLE because the two
-readers agree on layout; the chimera is escalated to SUSPICIOUS because
-the readers claim the same bytes for different structures. Convergence
-escalates on *byte-level conflict*, not on format-blind signals — which
-is the behavioural proof that L-001's recalibration is active.
-
-**What this proves.** The 9th layer (readings + comparator + convergence)
-is not a concept. It has:
-- a working code path (`moabi-readings.lua`, `readers/{elf,pe,zip,pdf,gguf}.lua`)
-- a reproducible test (`src/testfiles/ls-zip`, `src/testfiles/ls-chimera`)
-- a verifiable output (the table above, reproducible via `gullwing readings`)
-- a theoretical foundation (the paper) and a corpus-scale precedent (55/802)
-
-**Open follow-ups.**
-- ML class assignment (`DLLs`, 59.77% confidence) reflects homogeneous
-  training corpus — see L-002.
-- Identity layer at ~1.1 s on an 11 MB file is dominated by SHA-256;
-  investigate whether this is a multi-pass read or a Lua-vs-Zig hash path.
-- Runtime layer reports "ok" but "trace unavailable" — should report
-  "degraded" when trace data is absent.
-
 
 ## L-006: Packed/compressed executables trigger ML+entropy NOTABLE
 
@@ -189,3 +145,100 @@ Fix: either accept as correct behaviour (recommended), or add an
 explicit "packing detected" signal that suppresses the ML+entropy
 combination when the file is known-packed. The former is more
 honest; the latter would need a packer-detection reader.
+
+
+## L-007: Toolchain detection is metadata-honest, not inference-based
+
+**Observed:** Ubuntu 25.10 ships `rust-coreutils` (uutils) as the
+default `ls`, `cat`, `cp`, etc., with GNU C versions available
+under `gnu*` prefixes (`gnuls`, `gnucat`, ...) from the
+`coreutils-from-gnu` package.
+
+`gullwing reflect --json` on both:
+
+| Binary | has_rust | has_gcc | `rustc` strings in binary |
+| :--- | :--- | :--- | :--- |
+| `/usr/bin/gnuls` | False | False | 0 |
+| `/usr/bin/ls` | True | False | 68 |
+
+The 68 `rustc` strings in `ls` are compiled-in Rust source paths
+(`/build/rustc-1.93-.../library/std/src/...`) — direct evidence of
+the Rust toolchain. `gnuls` has 0, confirming it is not Rust.
+
+The `has_gcc: False` on `gnuls` is **also correct**: Ubuntu strips
+the `.comment` section (where the `GCC: ...` version string lives)
+from coreutils binaries. The tool reports the absence of
+provable metadata rather than inferring from weaker signals.
+
+**Consequence for fixtures:** the correct "GNU C clean control"
+on Ubuntu 25.10+ is `/usr/bin/gnuls`, not `/usr/bin/ls`. Any
+paper fixture labelled "GNU C baseline" must name the specific
+binary and record its `has_gcc` / `has_rust` values.
+
+**Validation:** the heuristic discriminates two binaries with
+identical names, identical purpose, and near-identical syscall
+profiles using only compiled-in strings. 0 vs 68 is unambiguous.
+
+**Status:** Not a bug — positive validation of the heuristic.
+Adds a fixture-selection convention.
+
+
+## L-008: SBOM dependency graph was sparse (6 edges for 790 ELF components)
+
+**Observed:** `gullwing sbom /usr/bin` reported
+`Dependency relationships: 6` across 790 ELF components.
+Root cause: `component_for` read `semantics.libraries` from
+`moabi-features`, which (a) does not populate `result.libs` from
+DT_NEEDED, and (b) only checks 11 *optional* libraries
+(libssl, libcrypto, libcurl, ...). A binary needing only
+`libc.so.6` + `libm.so.6` yields `libraries = {}`.
+
+**Fix (implemented):** parse DT_NEEDED directly via `readelf -d`
+per ELF. This is the authoritative source — the linker writes it,
+no inference needed. Dependency count after fix: [fill in].
+
+**Independence note:** this is orthogonal to the readings/polyglot
+work. DT_NEEDED has a single source of truth (the linker), so a
+single-reading approach is correct here. The two-reading principle
+applies to container ambiguity, not to linker bookkeeping.
+
+
+## L-009: moabi-features does not populate ELF section/import/export counts
+
+**Observed:** `gullwing reflect /usr/bin/gnuls` reports
+`Sections: 0, Imports: 0, Exports: 0` despite the binary being a
+normal dynamically-linked ELF64 DYN executable. The readings
+layer simultaneously reports `shdr_table` regions at
+11350176–11350823, proving sections exist.
+
+**Implication:** the `structure` block's `section_count`,
+`import_count`, `export_count` fields are unreliable for ELF.
+Any consumer relying on these fields (SBOM format detection,
+ML feature `section_count`, `import_count`, `export_count`) sees
+zero. The SBOM dependency graph fix bypasses this by reading
+DT_NEEDED directly, but the underlying extractor bug remains.
+
+**Proposed fix:** instrument `MF.extract` to log which ELF parse
+branch it takes; verify `section_count` is being written from the
+ELF header parse. If the header parse is skipped (e.g. on
+`is_elf == false` due to a byte-order check), the fix is in the
+ELF-header detection, not the section parser.
+
+**Status:** Open.
+
+
+## L-010: novelty_ratio inconsistent across runs on identical input
+
+`ls-chimera` reported `novelty_ratio: 63.49` (EXTREME) on one run
+and `novelty_ratio: 1.0556` (ELEVATED) on another. Same file, same
+SHA (`9042cd6d...`), same model file (`ad894f0d...`), same
+`avg_dist: 4.7513`, same threshold `4.5008`.
+
+`4.7513 / 4.5008 = 1.0556` — the current value is arithmetically
+correct. The earlier 63.49 was wrong by some mechanism not yet
+identified. `moabi-evidence.lua` is byte-identical between trees,
+so the cause is runtime state, iteration order, or a config flag
+diverged between runs.
+
+**Status:** Open. Affects every [CONVERGENCE] block quoted in the
+paper, must be understood before submission.
