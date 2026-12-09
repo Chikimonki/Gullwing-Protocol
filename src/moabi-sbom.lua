@@ -4,9 +4,17 @@
 --  Includes dependency trees, component relationships, and CVE metadata.
 --============================================================================
 
-local SCRIPT_DIR = (debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"):gsub("[/\\]$", "")
-local DEFAULT_OUT = SCRIPT_DIR:gsub("[/\\]src$", "") .. "/reports/"
-package.path = SRC .. "/?.lua;" .. package.path
+local function abs_dir()
+    local p = (debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"):gsub("[/\\]$", "")
+    if p:sub(1, 1) ~= "/" then
+        local cwd = os.getenv("PWD") or (io.popen("pwd"):read("*l"))
+        p = cwd .. "/" .. p
+    end
+    return p
+end
+local SRC_DIR = abs_dir()                     -- /path/to/repo/src
+local SRC = SRC_DIR:gsub("[/\\]src$", "")     -- /path/to/repo
+package.path = SRC_DIR .. "/?.lua;" .. package.path
 
 local MF = require("moabi-features")
 local json_mod = require("json")
@@ -16,21 +24,14 @@ local function file_exists(p) local f=io.open(p,"rb"); if f then f:close() retur
 local function file_size(p) local f=io.open(p,"rb"); if not f then return 0 end; local n=f:seek("end") or 0; f:close(); return n end
 local function sha256(p) local h=io.popen("sha256sum "..shq(p).." 2>/dev/null"); local r=(h:read("*a") or ""):match("^(%x+)"); h:close(); return r end
 
--- Extract library dependencies from a binary using ldd or patchelf
-
+-- Extract library dependencies by piping reflect's JSON into Python
 local function get_dependencies(path)
     local deps = {}
-    local name = path:match("([^/]+)$") or "unknown"
-    local evidence_path = "/mnt/d/moabi/reports/" .. name .. ".evidence.json"
-    
-    -- Run Gullwing reflect
-    os.execute("luajit /mnt/d/moabi/src/moabi-reflect.lua " .. shq(path) .. " --static-only --json 2>/dev/null")
-    
-    -- Use Python to extract libraries (reliable JSON parsing)
     local py_cmd = string.format(
-        "python3 -c \"import json; d=json.load(open('%s')); libs=d.get('semantics',{}).get('libraries',{}); print('\\n'.join([k for k,v in libs.items() if v]))\" 2>/dev/null",
-        evidence_path)
-    
+        "luajit %s/moabi-reflect.lua %s --static-only --json 2>/dev/null | "
+        .. "python3 -c \"import json,sys; d=json.load(sys.stdin); libs=d.get('semantics',{}).get('libraries',{}); print('\\n'.join([k for k,v in libs.items() if v]))\"",
+        SRC_DIR, shq(path))
+
     local h = io.popen(py_cmd)
     if h then
         for lib in h:lines() do
@@ -48,7 +49,7 @@ local function get_dependencies(path)
         end
         h:close()
     end
-    
+
     return deps
 end
 
@@ -61,12 +62,12 @@ local function component_for(path)
     local size = file_size(path)
     local sha = sha256(path)
     if not sha or size == 0 then return nil end
-    
+
     local f = io.open(path, "rb")
     if not f then return nil end
     local hdr = f:read(4)
     f:close()
-    
+
     local fmt = "other"
     if hdr and #hdr >= 4 then
         if hdr:byte(1)==0x7f and hdr:byte(2)==0x45 and hdr:byte(3)==0x4c and hdr:byte(4)==0x46 then
@@ -75,16 +76,16 @@ local function component_for(path)
             fmt = "pe"
         end
     end
-    
+
     local name = path:match("([^/]+)$") or path
     local ref = bom_ref(sha)
-    
+
     -- Get dependencies for ELF files
     local deps = {}
     if fmt == "elf" then
         deps = get_dependencies(path)
     end
-    
+
     -- Build component with CRA-required fields
     local comp = {
         type = "file",
@@ -105,16 +106,18 @@ local function component_for(path)
             }
         }
     }
-    
+
     -- Add CVE search links for each dependency
     if #deps > 0 then
+        local dep_names = {}
+        for _, d in ipairs(deps) do dep_names[#dep_names+1] = d.name end
         comp.externalReferences[#comp.externalReferences + 1] = {
             type = "website",
             url = "https://nvd.nist.gov/vuln/search",
-            comment = "Search NVD for CVEs affecting dependencies: " .. table.concat(table.getn(deps) > 0 and deps or {}, ", ")
+            comment = "Search NVD for CVEs affecting dependencies: " .. table.concat(dep_names, ", ")
         }
     end
-    
+
     return comp, fmt, deps, ref
 end
 
@@ -128,7 +131,7 @@ local function main()
 
     local recursive = false
     local validate = false
-    local out = "/mnt/d/moabi/reports/sbom-" .. os.date("%Y%m%d-%H%M%S") .. "-cyclonedx.json"
+    local out = SRC .. "/reports/sbom-" .. os.date("%Y%m%d-%H%M%S") .. "-cyclonedx.json"
 
     local i = 2
     while i <= #arg do
@@ -162,7 +165,7 @@ local function main()
     end
 
     local components = {}
-    local dependencies = {}  -- CRA-required dependency graph
+    local dependencies = {}
     local counts = { elf = 0, pe = 0, other = 0 }
 
     for path in p:lines() do
@@ -172,8 +175,7 @@ local function main()
             if fmt == "elf" then counts.elf = counts.elf + 1
             elseif fmt == "pe" then counts.pe = counts.pe + 1
             else counts.other = counts.other + 1 end
-            
-            -- Build dependency relationships
+
             if #deps > 0 then
                 local dep_refs = {}
                 for _, dep in ipairs(deps) do
@@ -181,7 +183,7 @@ local function main()
                 end
                 dependencies[ref] = dep_refs
             end
-            
+
             print("  + " .. comp.name .. (#deps > 0 and (" (" .. #deps .. " deps)") or ""))
         end
     end
@@ -214,9 +216,9 @@ local function main()
             }
         },
         components = components,
-        dependencies = {},  -- CRA Annex VII: dependency relationships
+        dependencies = {},
     }
-    
+
     -- Build dependency graph in CycloneDX format
     for ref, dep_refs in pairs(dependencies) do
         bom.dependencies[#bom.dependencies + 1] = {
@@ -224,7 +226,7 @@ local function main()
             dependsOn = dep_refs,
         }
     end
-    
+
     -- Add a note about CRA compliance
     bom.metadata.properties[#bom.metadata.properties + 1] = {
         name = "moabi:cra_notes",
@@ -249,8 +251,7 @@ local function main()
     print("    ELF:   " .. counts.elf)
     print("    PE:    " .. counts.pe)
     print("    Other: " .. counts.other)
-    
-    -- Count dependencies
+
     local dep_count = 0
     for _, _ in pairs(dependencies) do dep_count = dep_count + 1 end
     print("  Dependency relationships: " .. dep_count)
@@ -286,4 +287,11 @@ local function main()
     return 0
 end
 
-os.exit(main() or 0)
+-- Auto-run only when invoked directly as moabi-sbom
+local invoked_directly = arg and arg[0] and arg[0]:match("moabi%-sbom")
+
+if invoked_directly then
+    os.exit(main() or 0)
+end
+
+return { main = main }
