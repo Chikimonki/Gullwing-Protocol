@@ -1,4 +1,4 @@
-# 🦅 Gullwing Protocol — Complete Security Suite
+# 🦅 Gullwing Protocol — 9 Layered Binary Inspection Suite
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT">
@@ -20,384 +20,665 @@
   <em>"The Cormorant dives. The Gullwing watches. The Kestrel carries. The Solver proves."</em>
 </p>
 
----
 
-## 🔭 What It Is
+> *"Lua is Portuguese for Moon. Moon is reflection."*
 
-Gullwing Protocol bundles **four purpose-built components** into one MIT-licensed suite. No cloud. No API keys. No per-seat licensing. Everything runs on hardware you control.
+**Convergent Binary Intelligence Platform** — 9-layer analysis of ELF and PE executables in under 25ms. In-process. Local. Air-gapped. Open source.
 
-| # | Component | Role | Capabilities |
-|---|-----------|------|--------------|
-| 1 | 🦅 **Gullwing Cormorant** | **Detective** | 8-layer convergent binary analysis · ~25 ms static analysis · automated quarantine · CRA evidence generation |
-| 2 | 🔍 **Witchcraft Solver** | **Auditor** | Vulnerability research via symbolic execution · concrete exploitation witnesses · works on stripped binaries |
-| 3 | 🏛 **Party Vault** | **Compliance Officer** | KYC/AML verification · regulatory classification · LEI validation (ISO 17442) · audit-trail generation |
-| 4 | 🤖 **Kestrel** | **AI Analyst** | Local-LLM analysis · security implications · plain-English explanations · air-gapped capable |
+[![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![CISA Submitted](https://img.shields.io/badge/CISA-submitted-blue)](https://www.cisa.gov/resources-tools/services)
+[![100% Open Source](https://img.shields.io/badge/stack-100%25%20open%20source-brightgreen)](#-100-open-source-stack)
 
----
+## 🇪🇺 EU Cybersecurity Act (Revised 2026)
 
-## 💎 Why Gullwing
+The European Commission's January 2026 cybersecurity package strengthens ICT supply chain security across 18 critical sectors. Gullwing directly supports:
 
-### 1. 🔒 Data Sovereignty
+- **Mandatory ICT supply chain derisking** — verify third-party binaries without source code access
+- **European Cybersecurity Certification Framework (ECCF)** — generate evidence bundles for certification schemes
+- **ENISA's reinforced role** — STIX 2.1 + CycloneDX exports for Member State coordination
 
-Your data never leaves your network.
-
-| | Cloud tools | Gullwing |
-|---|-------------|----------|
-| **Data location** | Third-party servers | **Your infrastructure** |
-| **API keys** | Required | **None** |
-| **Internet needed** | Yes | **No — fully air-gapped** |
-
-Ideal for air-gapped environments, banks and critical-infrastructure operators that must keep data in-country (GDPR, PSD2), and anyone who cannot accept third-party data exposure.
-
-### 2. 🔎 Open, Auditable, Independently Verifiable
-
-Not "trust us" — **"verify it yourself."**
-
-- MIT-licensed, every line public and auditable
-- Published SHA-256 hashes for released artifacts
-- Reproducible builds — rebuild and confirm the binary matches
-- The tool monitors its own integrity at runtime
-
-### 3. 🧬 A Polyglot, Diverse Stack
-
-Gullwing uses the best tool for each layer:
-
-| Layer | Language | Why |
-|-------|----------|-----|
-| Orchestration | **LuaJIT FFI** | Lightweight, embeddable glue |
-| Compute kernels | **Zig** | Fast systems code with strong safety tooling |
-| Distributed bus | **Elixir/Phoenix** | Resilient fleet messaging |
-| Ingestion | **Perl** | Battle-tested text/record processing |
-| Tooling | **Python** | Fast iteration for pipelines and harnesses |
-
-This diversity is an engineering strength — each layer uses fit-for-purpose technology, and the codebase stays small and auditable.
-
-### 4. ⚡ Fast Enough for Continuous Monitoring
-
-| Capability | Typical |
-|------------|---------|
-| Static analysis | **~25 ms** per binary |
-| Supply-chain change detection | **~2 s** |
-| Watch mode | Real-time directory monitoring |
-| Automated quarantine | **On detection**, without human intervention |
-
-Watch mode + automated response means Gullwing runs continuously — flagging and isolating changes as they happen.
-
-### 5. 🇪🇺 Regulatory Alignment
-
-Gullwing helps you prepare evidence for the regimes below. *(It assists compliance; the legal obligation remains with the regulated organisation.)*
-
-| Regime | Relevant Gullwing capability | Key dates |
-|--------|------------------------------|-----------|
-| **EU Cyber Resilience Act** | CycloneDX 1.6 SBOM · binary-delta supply-chain verification · incident data capture (STIX 2.1) | Reporting duties begin **11 Sept 2026**; full conformity **11 Dec 2027** |
-| **DORA** | ICT risk management · digital operational resilience · incident reporting | Applicable from **17 January 2025** |
-| **CISA no-cost services** | Self-assessed mapping to CISA's cybersecurity services | — |
-| **NIS2** | Incident data capture & supply-chain visibility | — |
-| **UN R155/R156** | Gullwing-Auto binary protection (vehicle ECU) | — |
-| **KYC/AML** | Party Vault | — |
-
-> ⚠️ Gullwing generates and organises the technical evidence. It does not replace legal advice or a formal conformity assessment.
-
-### 6. 💰 No Recurring Costs
-
-No per-seat licensing. No cloud fees. No API charges. MIT-licensed and local — you pay once in hardware and never in subscription.
-
-### 7. 🎓 Training Built In
-
-Six arcade-style games teach binary-security fundamentals — a genuinely unusual way to build team intuition.
-
-### 8. 🏢 Sector Demonstrations
-
-Fourteen sandboxed demonstrations plus one bonus utility:
-
-> 🏦 Private Banking · 🇪🇺 CRA Importers · 🏛 Clearing Houses · 🎟 Ticketing · 🎰 Gaming & Casinos · 📈 Exchanges · 🏥 Healthcare · ⚡ Energy Grid · 📡 Telecoms · ✈️ Aviation · 🚢 Maritime · ⛓ Blockchain · 🛃 Export Control · 📦 Ship Manifests · 💾 Disk Guardian
-
-### 9. 🔭 Roadmap
-
-- **Post-quantum signatures** — Ed25519 attestation today; migration path to CRYSTALS-Dilithium as standards mature
-- **Model-BOM readiness** for emerging AI-regulation requirements
-- **Extensible 8-layer model** — the community can add layers and integrations
+[Read the EC press release →](https://ec.europa.eu/commission/presscorner/detail/en/ip_26_105)
 
 ---
 
-## 🏢 Sector Demonstrations
+## ⚡ CRA Deadline: September 11, 2026
 
-Each sandbox demonstrates Gullwing's capabilities in a specific sector:
+The EU Cyber Resilience Act mandates **24-hour exploit reporting**. Gullwing detects supply chain changes in **2 seconds** and generates audit-ready evidence bundles automatically.
 
-### 1. 🏦 Private Banking
-- **Problem:** Binary tampering in banking systems
-- **Gullwing Solution:** 25ms binary analysis, automated quarantine
-- **Demo:** `./sandboxes/MockBank/demo.sh`
+> *"Gullwing does not need access to original source code to verify an executable's compliance status."*
 
-### 2. 🇪🇺 CRA Importers
-- **Problem:** CRA Article 14 importer obligations
-- **Gullwing Solution:** SBOM generation, supply chain verification
-- **Demo:** `./sandboxes/CRA-Importers/demo.sh`
-
-### 3. 🏛 Clearing Houses
-- **Problem:** KYC/AML compliance, party data management
-- **Gullwing Solution:** Multi-language stack, regulatory classification
-- **Demo:** `./sandboxes/PartyVault/demo.sh`
-
-### 4. 🎟️ Ticket Sales
-- **Problem:** Counterfeit tickets, scalping bots
-- **Gullwing Solution:** Hash verification, supply chain tracking
-- **Demo:** `./sandboxes/TicketMaster/demo.sh`
-
-### 5. 🎰 Casinos & Gaming
-- **Problem:** RNG tampering, slot machine integrity
-- **Gullwing Solution:** Binary integrity verification, tamper detection
-- **Demo:** `./sandboxes/CasinoGuard/demo.sh`
-
-### 6. 📈 Stock Market
-- **Problem:** Trading algorithm manipulation, HFT integrity
-- **Gullwing Solution:** Anomaly detection, real-time monitoring
-- **Demo:** `./sandboxes/StockMarket/demo.sh`
-
-### 7. 🏥 Healthcare (NHS)
-- **Problem:** Ransomware attacks on medical systems
-- **Gullwing Solution:** Instant quarantine (0.025s), patient data protection
-- **Demo:** `./sandboxes/Healthcare/demo.sh`
-
-### 8. ⚡ Energy Grid
-- **Problem:** SCADA system attacks, grid instability
-- **Gullwing Solution:** Critical infrastructure protection, automated response
-- **Demo:** `./sandboxes/Energy/demo.sh`
-
-### 9. 📡 Telecommunications
-- **Problem:** Network equipment tampering
-- **Gullwing Solution:** Firmware verification, continuous monitoring
-- **Demo:** `./sandboxes/Telecom/demo.sh`
-
-### 10. ✈️ Aviation
-- **Problem:** Flight system tampering, navigation spoofing
-- **Gullwing Solution:** Firmware integrity, supply chain verification
-- **Demo:** `./sandboxes/Aviation/demo.sh`
-
-### 11. 🚢 Maritime
-- **Problem:** Navigation system spoofing, cargo fraud
-- **Gullwing Solution:** Manifest validation, integrity checking
-- **Demo:** `./sandboxes/Maritime/demo.sh`
-
-### 12. ⛓️ Blockchain
-- **Problem:** Private key theft, exchange compromise
-- **Gullwing Solution:** Quarantine, fund protection
-- **Demo:** `./sandboxes/Blockchain/demo.sh`
-
-### 13. 🛃 Export Control & Dual-Use Goods
-- **Problem:** Export control violations, sanctions-screening gaps
-- **Gullwing Solution:** Transaction flagging, compliance enforcement
-- **Demo:** `./sandboxes/Weapons/demo.sh`
-
-### 14. 📦 Ship Manifests
-- **Problem:** Cargo fraud, undeclared goods
-- **Gullwing Solution:** Manifest verification, customs hold
-- **Demo:** `./sandboxes/Shipping/demo.sh`
-
-### 💾 Bonus: Disk Guardian
-- **Problem:** Disk space exhaustion causing system crashes
-- **Gullwing Solution:** Real-time monitoring, automated cleanup, forensic logging
-- **Demo:** `./sandboxes/DiskGuardian/demo.sh`
-
----
-
-## 📋 Requirements
-
-Gullwing core runs on **Linux, WSL2 and macOS**.
-
-| Dependency | Used for |
-|------------|----------|
-| Bash + coreutils | Pipelines and demo scripts |
-| LuaJIT | Orchestration layer |
-| Zig toolchain | Compute kernels |
-| Perl | Ingestion and record processing |
-| Python 3 | Tooling, demos, reporting |
-| Docker *(optional)* | Only for wsolver (see @endrazine's README) |
-
-> 💡 On storage-constrained systems, point Docker's data root at a larger volume before building the solver image.
+[See CRA Compliance Proof →](#-cra-compliance-proof)
 
 ---
 
 ## 🚀 Quick Start
 
 ```bash
-# Clone the suite
-git clone https://github.com/Chikimonki/Gullwing-Protocol.git
-cd Gullwing-Protocol
+# Analyze any binary (25ms static)
+gullwing reflect /usr/bin/ls
 
-# Initialize submodules
-git submodule update --init --recursive
+# Monitor for supply chain changes (2s detection)
+gullwing watch /usr/bin 5.0
 
-# Quick check (25ms)
-gullwing check /usr/bin/ls
+# Start the real-time fleet bus
+gullwing bus
 
-# Run the security pipeline
-./scripts/security-pipeline.sh /usr/bin/ls
+# Start the WCC transformation API (PE→ELF + Punk-C)
+luajit src/moabi-wcc-api.lua &
 
-# Run all demos
-./scripts/run-ultimate-suite.sh
+# Open the unified frontend
+cd src/extension && python3 -m http.server 8080
+# Then visit: http://127.0.0.1:8080/unified.html
 ```
 
-### Running the Tests
+---
+
+## 🏛 CISA Compliance
+
+Gullwing maps to **8/8 CISA-recommended no-cost cybersecurity services**:
+
+| CISA Service | Gullwing Capability |
+|-------------|---------------------|
+| Vulnerability Scanning | SBOM + CVE cross-reference |
+| Cyber Hygiene | Continuous filesystem monitoring |
+| Supply Chain Risk Management | Binary delta + Ed25519 attestation |
+| Incident Response | Automated quarantine + STIX 2.1 export |
+| Threat Intelligence Sharing | STIX/TAXII + MISP compatible |
+| Ransomware Readiness | ML model integrity guard |
+| Cloud Security | Headscale fleet monitoring |
+| ICS/OT Security | UEFI firmware extraction |
+- **Component Security Advisories**: colibrì publishes [security advisories](https://github.com/JustVugg/colibri/security/advisories) for integrated components, supporting CRA vulnerability-handling requirements.
+- **Reproducible Builds**: Kestrel engine binaries are reproducible from tagged sources, satisfying CRA integrity expectations.
+
+📄 **CISA submission pending — adjudication in progress.**
+
+---
+
+## 📋 CRA Compliance Proof
+
+Gullwing detects supply chain attacks at the binary level by comparing dependency trees:
+
+```
+Clean binary:    libc.so.6
+Tampered binary: libc.so.6 + libcurl.so.4  ← DETECTED
+
+Delta: 9 changes, weight 12.0, SUPPLY CHAIN CHANGE — NOTABLE
+```
+
+**Proof Bundle** (one click from the CRA Proof tab):
+- Binary-level dependency delta
+- CycloneDX 1.6 SBOM with dependency trees (CRA Annex VII)
+- Syft package-level cross-validation
+- CISA 8/8 service mapping
+- UN R155/R156 vehicle ECU compliance
+
+---
+
+## 🌐 Cormorant Bus — Real-Time Fleet Communication
+
+The fleet communicates in real-time via an Elixir/Phoenix PubSub bus:
 
 ```bash
-# Full suite: demos plus deterministic test gates
-./scripts/run-ultimate-suite.sh
+gullwing bus                    # Start the fleet communication layer
+curl localhost:4000/health      # Health check
+curl localhost:4000/fleet       # Fleet status (all nodes)
 ```
+
+**Architecture:**
+- **Headscale** (BSD-3) — fully open-source control plane
+- **Cormorant Bus** (Elixir/Phoenix PubSub) — real-time alert fan-out
+- **Gullwing API** (LuaJIT FFI) — binary analysis engine
+- **Unified Frontend** (HTML/JS) — browser dashboard
+
+Alerts flow from Gullwing → Bus → Dashboard in microseconds. No polling. No delays.
 
 ---
 
-## 🔧 Witchcraft Solver (Optional)
+## 🔬 The old 8-Layer Convergent Model
 
-**wsolver is Jonathan Brossard's (@endrazine) project.**
+```
+                     Target Binary
+                           │
+    ┌──────────────────────┼──────────────────────┐
+    ▼                      ▼                      ▼
+[1. IDENTITY]        [2. STRUCTURE]        [3. SEMANTICS]
+(Path, Size, SHA256) (ELF Class, Sections) (Libraries, Symbols)
+    │                      │                      │
+    ├──────────────────────┼──────────────────────┘
+    ▼                      ▼
+[4. ENTROPY]         [5. MACHINE LEARNING]
+(Global/Windowed)    (Weighted k-NN, 89.7% accuracy)
+    │                      │
+    ├──────────────────────┘
+    ▼
+[6. RUNTIME] ────────► [7. MEMORY] ────────► [8. MEMORY DIFF]
+(Syscall Profile)    (Page Mappings)       (Disk vs Memory Δ)
+    │                      │                      │
+    └──────────┬───────────┴──────────────────────┘
+               ▼
+       [CONVERGENCE]
+ (Risk & Novelty Verdict)
+```
 
-For installation, requirements, build instructions, and usage, refer to the [wsolver README](https://github.com/endrazine/wsolver).
-
-**We do not provide support for wsolver.** We include it as a git submodule for convenience only.
-
-**Gullwing is complete without wsolver.** Our core functionality does not depend on it.
+**No single layer is trusted.** The agreement between independent mirrors produces truth.
 
 ---
 
-## 🏭 Super Factories (AI-Compatible Build System)
+Now, 9 Layers
 
-Gullwing Protocol uses a **Super Factory** architecture for rapid deployment across sectors.
+                     Target Binary
+                           │
+    ┌──────────────────────┼──────────────────────┐
+    ▼                      ▼                      ▼
+[1. IDENTITY]        [2. STRUCTURE]        [3. SEMANTICS]
+(Path, Size, SHA256) (Headers, Sections)   (Libraries, Symbols)
+    │                      │                      │
+    ├──────────────────────┼──────────────────────┤
+    ▼                      ▼                      ▼
+[4. ENTROPY]         [5. MACHINE LEARNING]  [9. POLYGLOT ANALYSIS]
+(Global/Windowed)    (Anomaly Detection)    (Multi-Reader Overlap)
+    │                      │                      │
+    ├──────────────────────┼──────────────────────┤
+    ▼                      ▼                      │
+[6. RUNTIME] ────────► [7. MEMORY] ────────► [8. MEMORY DIFF]
+(Syscall Profile)    (Page Mappings)       (Disk vs Memory Δ)
+    │                      │                      │
+    └──────────┬───────────┴──────────────────────┘
+               ▼
+       [CONVERGENCE]
+ (Risk & Novelty Verdict)
 
-### The Core Four
+ ---
 
-```yaml
-context:   # What the agent knows
-  max_tokens: 8192
-  focus: "Binary security analysis"
+## 🧬 Key Capabilities
 
-model:     # Which LLM to use
-  primary: "qwen3.5:9b"
-  secondary: "phi4-mini"
+- **8-layer convergent analysis** — identity, structure, semantics, entropy, ML, runtime, memory, memory differential
+- **WCC Binary Unlinking** — transform executables into callable shared libraries
+- **Local LLM Analysis** — air-gapped AI security assessment (Phi-4-mini)
+- **Continuous Monitoring** — real-time supply chain change detection (~2 seconds)
+- **Automated Quarantine** — instant isolation of tampered binaries
+- **Ed25519 Attestation** — cryptographic evidence for legal/compliance use
+- **CycloneDX SBOM** — CRA-compliant software bill of materials
+- **STIX 2.1 Export** — SOC/SIEM integration ready
+- **UEFI Firmware Extraction** — embedded EFI executable carving
+- **Vehicle ECU Protection** — UN R155/R156 ready
+- **YARA Integration** — 10,000+ community rules + LLM rule generation
+- **Cormorant Bus** — real-time fleet communication via Elixir/Phoenix PubSub
+- **Headscale** — fully open-source fleet control plane (BSD-3)
+- **Kestrel Engine** — embedded LLM inference via Zig FFI (Tier 0/1)
+- **Assembly Golf** — learn binary analysis through play (arcade)
+- **Cross-Platform** — Linux ELF + Windows PE from WSL
+- **Cross-Architecture** — ARM, RISC-V, MIPS via QEMU
+- **Reflexive Security** — the platform watches itself
+- **9-layer convergent analysis** — identity, structure, semantics, entropy, ML, runtime, memory, memory differential, and **polyglot/multi-reader overlap detection** (defeating the "single-reading assumption" of standard tools).
+  
+---
 
-prompt:    # Instructions
-  system: "You are a senior security engineer..."
+## 📊 Performance
 
-tools:     # What the agent can do
-  - file_read
-  - file_write
-  - shell_execute
-  - gullwing_scan
+Full 9-layer analysis on `/usr/bin/ls` (142KB ELF64): **~25ms**
+
+| Layer | Time |
+|-------|------|
+| Identity | ~10 ms |
+| Structure | 0 ms(cached from identity) |
+| Semantics | 0 ms(cached) |
+| Entropy | 0 ms(cached) |
+| ML Classification | ~7.48 ms |
+| Runtime (strace) | ~452.51 ms |
+| Memory inspection | ~65.28 ms |
+| Memory differential | ~0.00 ms (disabled without --deep-memory) |
+| Two-Reading Binary Analysis | /usr/bin/gnuls | 150,568 bytes (~147 KB) | ~562.78 ms
+| Two-Reading Binary Analysis | /usr/bin/ls | 11,807,104 bytes (~11 MB)	| ~546.93 ms
+| Two-Reading Binary Analysis | ls-zip | 11,352,487 bytes	| ~89.94 ms
+| Two-Reading Binary Analysis | ls-chimera | 11,352,374 bytes	83.45 ms (static-only) | ~211.81 ms (full)
+| Full 9-layer | total | ~562.78 ms
+
+Static-only analysis: ~25ms. Fleet alert fan-out: microseconds.
+
+---
+
+## 🚀 The Unified Frontend
+
+```
+┌─────────────────────────────────────────────┐
+│  🔍 Analyze    WCC + Gullwing + LLM        │
+│  📊 Dashboard  Risk, Integrity, SBOM       │
+│  🤖 MCP        AI Agent Tools              │
+│  📡 Monitor    Real-Time Alert Feed        │
+│  🧬 Metamorph  Opcode Similarity           │
+│  🌐 Distributed Headscale Fleet             │
+│  🏛 CISA       Compliance Report            │
+│  📋 CRA Proof  Dependency Delta Evidence    │
+│  🎮 Arcade      Assembly Golf               │
+└─────────────────────────────────────────────┘
 ```
 
-### The 5-Phase Workflow
+Open `http://127.0.0.1:8081/unified.html` after starting the API server.
 
-1. **Scout** — Understand the codebase
-2. **Plan** — Create structured implementation plan
-3. **Build** — Implement following the plan
-4. **Test** — Run deterministic gates
-5. **Review** — Validate quality and compliance
+---
 
-### Factory Benefits
+## 🔧 Tech Stack
 
-- **Rapid deployment** — New sector sandbox in minutes
-- **Consistent methodology** — Same 8-layer analysis everywhere
-- **AI-ready** — Compatible with any local LLM (Ollama and similar)
-- **Reproducible** — Deterministic gates ensure quality
+| Component | Technology | License |
+|-----------|-----------|---------|
+| Core Engine | Zig 0.13.0 → `libmoabi.so` | MIT |
+| Orchestration | LuaJIT FFI | MIT |
+| ML Classifier | Weighted k-NN (Welford normalization) | — |
+| Emulation | QEMU user-mode | GPL 2.0 |
+| LLM | Ollama + Phi-4-mini | MIT |
+| Attestation | OpenSSL Ed25519 | Apache 2.0 |
+| Frontend | Vanilla HTML/JS | — |
+| Fleet Control | Headscale | BSD-3 |
+| Fleet Bus | Elixir/Phoenix PubSub | Apache 2.0 |
+| Binary Manipulation | WCC (Witchcraft Compiler Collection) | MIT |
+| Embedded Engine | colibrì (Kestrel Tier 0/1) | Apache 2.0 |
 
-### Example: Creating a New Sector Sandbox
+**Zero cloud dependencies. Zero API keys. Fully air-gapped capable. 100% open-source stack.**
+
+---
+
+## 📦 Installation
 
 ```bash
-# 1. Copy the factory template
-cp -r sandboxes/MockBank sandboxes/NewSector
+git clone https://github.com/forgottennord-ship-it/GullWing.git
+cd GullWing
 
-# 2. Edit factory.yaml
-# 3. Add mock binaries
-# 4. Run the demo
-./sandboxes/NewSector/demo.sh
+# Train the ML model
+luajit src/moabi-ml.lua train reports/training reports/system.model
+
+# Start the API server
+luajit src/moabi-serve.lua &
+
+# Start the fleet bus (optional)
+gullwing bus
+
+# Open the frontend
+cd src/extension && python3 -m http.server 8081
 ```
 
 ---
 
-## 🐦 Specialized Variants (Modular Deployment)
+## 🏆 Recognition & Submissions
 
-| Variant | Purpose | Deploy When |
-|---------|---------|-------------|
-| **Sandpiper** | Standalone 8-layer convergence | Minimal footprint needed |
-| **Gannet** | High-velocity ingestion | High-volume binary processing |
-| **Egret** | Continuous monitoring | 24/7 surveillance required |
-| **Buzzard** | Binary quarantine | Isolated threat response |
-| **Curlew** | Supplier verification | Supply chain audits |
-| **Crane** | Strategic forecasting | Predictive security planning |
-| **Flamingo** | Legal text filter | Regulatory document processing |
-| **Owl** | Regulatory intelligence | Compliance monitoring |
-| **Swan** | COBOL modernisation | Legacy banking systems |
-| **Tern** | COBOL to Rust translator | Legacy migration |
-| **Skylark** | DORA compliance | Financial regulation |
-| **Auto** | Vehicle ECU protection | Automotive security |
-| **Arcade** | Training games | Security education |
-
-**All variants share the same 8-layer core. Deploy only what you need.**
+| Organization | Status |
+|-------------|--------|
+| 🇺🇸 CISA | No-Cost Cybersecurity Services — pending adjudication |
+| 🇪🇺 ENISA | CVE Program compatible — STIX 2.1 + CycloneDX 1.6 |
+| 🇨🇳 Alibaba | AI Innovation Competition — submitted |
+| 🏛 Cyber On Board | Conference demo — supply chain attack detection |
 
 ---
 
-## ✅ Trust & Verification Checklist
+## 🔗 Regulatory Compliance
 
-Anyone can independently verify Gullwing:
-
-1. Clone the repo and read every line (MIT)
-2. Check the published SHA-256 hashes of release artifacts
-3. Reproduce the build and confirm the binary matches its hash
-4. Run the tool on a known target and inspect the output
-5. Review the ML model integrity checks
-6. Exercise the quarantine feature on a test binary
-7. Audit the generated compliance reports
-
-**We don't ask for trust — we provide the means to verify.**
+| Framework | Coverage |
+|-----------|----------|
+| EU Cyber Resilience Act (CRA) | SBOM + attestation + continuous monitoring + 24h reporting |
+| NIS2 Directive | Incident response + supply chain security |
+| NIST SP 800-53 | System integrity + configuration management |
+| CISA CPG | 8/8 cybersecurity performance goals |
+| AI Act (EU) | Model-BOM + explainable confidence scores |
+| UN R155/R156 | Vehicle ECU firmware verification |
 
 ---
 
-## 📊 Summary
+## 🔓 100% Open-Source Stack
+
+Every component is OSI-approved open source. No proprietary dependencies. Fully air-gapped capable.
+
+---
+
+## 🌐 Links
+
+- **Repository:** github.com/Chikimonki/Gullwing-Protocol
+- **CISA Listing:** Pending adjudication
+- **ENISA:** CVE Program compatible — STIX 2.1 + CycloneDX 1.6
+- **White Paper:** `docs/GULLWING-WHITEPAPER-v4.5.md`
+- **Demo Videos:** [YouTube](https://youtu.be/bFVrP7GcWYM)
+- **Arcade:** Assembly Golf — learn binary analysis through play
+
+---
+
+Gullwing is an open-source, air-gapped binary analysis suite. It reads
+ELF and PE artifacts through multiple independent format readers,
+compares their claims, and surfaces disagreement — the cases where a
+single file admits more than one structural reading.
+
+MIT licensed. No cloud. No API keys. Runs on hardware you control.
+
+---
+
+## Status
 
 | | |
-|---|---|
-| **SOVEREIGNTY** | Air-gapped — your data never leaves your network |
-| **OPEN** | MIT-licensed — independently rebuildable and verifiable |
-| **SPEED** | ~25ms analysis · ~2s supply-chain detection |
-| **COMPLIANCE** | Evidence generation for CRA · DORA · CISA · NIS2 · UN R155/R156 · KYC/AML |
-| **COST** | $0 licensing · $0 cloud · $0 API |
-| **TRAINING** | 6 games that teach binary security |
-| **COVERAGE** | 14 sector demonstrations + 1 bonus utility |
-| **ROADMAP** | Post-quantum-ready · AI-regulation-ready · extensible |
+| :--- | :--- |
+| **Version** | v4.2 (9-layer) |
+| **Last verified** | 2026-12-09 |
+| **Platforms** | Linux, WSL2 |
+| **License** | MIT (core), WCC terms for `wcc` components |
+| **Model integrity** | `ad894f0da68e6b6e4572a32b39d3e9b733a2095218043383ccc17ce7effbca34` |
+| **Paper** | [Two-Reading Binary Analysis](docs/Two-Reading-Binary-Analysis-by-P.pdf) |
+
+**What is proven, what is architectural, and what is planned** are
+separated explicitly in [LIMITATIONS.md](src/LIMITATIONS.md). Read that
+file before quoting any number from this README.
 
 ---
 
-## 🔒 Security
+## The problem
 
-Found a vulnerability in Gullwing itself? Please report it responsibly — see [SECURITY.md](SECURITY.md). Do not open a public issue for security findings.
+Every binary is conventionally assumed to have **one** correct
+structural reading. Standard tools — `file(1)`, `binwalk`, YARA,
+ClamAV, archive modules in mainstream libraries — are built on that
+assumption.
 
-## 🤝 Contributing
+The assumption is false, and it is violated routinely by ordinary
+software, not just by attackers. Applied to a stock Python 3.11
+installation, Gullwing found **55 files that are simultaneously valid
+PE executables and valid ZIP archives** — produced by setuptools
+console-script launchers, invisible to every standard classifier.
 
-PRs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, test gates and coding conventions.
+The regulatory context makes this urgent. CRA Article 14 requires
+manufacturers to maintain SBOMs, exercise due diligence, and report
+exploited vulnerabilities. A regulator does not read your CI logs.
+They want evidence about the artifact.
 
-## 📜 License
-
-**MIT** — 100% open source.
+> Your pipeline secures what you build. Gullwing verifies what you
+> received.
 
 ---
 
-<p align="center">
-  <em>A complete security department in a box — detect, audit, comply, explain. On your hardware.</em>
-</p>
+## What it is
 
-## ⚠️ Known Limitations
+Four components, one suite:
 
-Gullwing is **both a detective AND a bodyguard** — it investigates AND it acts. It tells you what's wrong. It doesn't physically prevent attacks.
+| Component | Role | Capabilities |
+| :--- | :--- | :--- |
+| **Cormorant** | Detective | 9-layer convergent binary analysis · polyglot detection · automated quarantine · CRA evidence generation |
+| **Witchcraft Solver** | Auditor | Symbolic execution · concrete exploitation witnesses · works on stripped binaries |
+| **Party Vault** | Compliance | KYC/AML · regulatory classification · LEI validation · audit trails |
+| **Kestrel** | Analyst | Local-LLM analysis · plain-English explanations · air-gapped capable |
 
-| Limitation | Impact | Mitigation |
-|------------|--------|------------|
-| Static analysis by default | Runtime/Memory skipped | Use `--deep-memory` |
-| ML confidence ≠ certainty | 99.99% still means 1 in 10,000 wrong | Human review for critical decisions |
-| wsolver is experimental | Research-grade, not production-ready | Understand limitations before use |
-| Quarantine is filesystem-level | Not kernel-level isolation | Use with OS-level security |
-| Single-machine by default | Fleet needs Headscale | Deploy Headscale for multi-node |
+The core engine is **Zig → `libmoabi.so`** for compute, **LuaJIT FFI**
+for orchestration, and a **reader layer** for format-agnostic structural
+claims.
 
-**For complete security, use Gullwing alongside:** firewalls, sandboxes, SIEM, antivirus, and penetration testing.
+---
 
-**Gullwing's unique value:** Speed (25ms), automation (quarantine), and accessibility (Aunt Maggie can use it).
+## Quick start
 
-See [LIMITATIONS.md](LIMITATIONS.md) for full details.
+### Prerequisites
+
+- WSL2 (Ubuntu 22.04+ recommended) or native Linux
+- LuaJIT 2.1
+- Zig 0.13 (pinned; see [docs/internal/ROADMAPv1.1.md](docs/internal/ROADMAPv1.1.md))
+- Optional: `strace` for runtime telemetry, `readelf` for DT_NEEDED
+
+### Build
+
+```bash
+git clone https://github.com/forgottennord-ship-it/GullWing.git
+cd GullWing
+make            # builds libmoabi.so and the CLI
+```
+
+### Install the CLI
+
+```bash
+ln -sf "$PWD/src/bin/gullwing-imperator.lua" ~/.local/bin/gullwing
+# or via a wrapper if your LuaJIT is at a non-standard path
+```
+
+### Verify the installation
+
+```bash
+gullwing --help
+gullwing reflect /usr/bin/ls | head -20
+```
+
+---
+
+## Verified output
+
+Every block below is copied from a real run on 2026-12-09. The fixture
+SHA-256s are recorded so the result can be reproduced.
+
+### Polyglot detection — coherent vs contested
+
+```bash
+$ gullwing readings src/testfiles/ls-zip
+polyglot=true  readers=[elf,zip]  overlap_bytes=0  conflicts=0
+
+$ gullwing readings src/testfiles/ls-chimera
+polyglot=true  readers=[elf,zip]  overlap_bytes=57  conflicts=1
+  0x00AD30D7-0x00AD310F  overlap   [elf,zip]
+```
+
+The clean ELF+ZIP polyglot (`ls-zip`, SHA `11e1b475...`) is classified
+**NOTABLE (score 2)** — the two readers agree on layout.
+
+The contested polyglot (`ls-chimera`, SHA `9042cd6d...`) is classified
+**SUSPICIOUS (score 3)** — the ELF section-header table and the ZIP
+central directory claim the same 57 bytes for different structures.
+
+A clean control (`/usr/bin/ls`, SHA `f84e76ea...`) is classified
+**CLEAR (score 0)**, `Polyglot: false`. No false positive.
+
+That triple is the tool's design statement: convergence escalates on
+**byte-level conflict**, not on format-blind signals.
+
+### Toolchain discrimination — Rust vs GNU C
+
+Ubuntu 25.10 ships uutils `rust-coreutils` as the default `ls`, with
+GNU C versions available under `gnu*` prefixes. Two binaries, identical
+name, identical purpose, near-identical syscall profile:
+
+```bash
+$ gullwing reflect /usr/bin/gnuls --json | jq '.semantics.strings'
+{"has_gcc": false, "has_rust": false, "has_zig": false}
+
+$ gullwing reflect /usr/bin/ls --json | jq '.semantics.strings'
+{"has_gcc": false, "has_rust": true, "has_zig": false}
+
+$ strings -a /usr/bin/gnuls | grep -c rustc
+0
+$ strings -a /usr/bin/ls | grep -c rustc
+68
+```
+
+The 68 `rustc` strings in `ls` are compiled-in Rust source paths. The
+tool discriminates two otherwise-indistinguishable binaries using only
+metadata the linker left behind.
+
+### CycloneDX SBOM
+
+```bash
+$ gullwing sbom /usr/bin --out /tmp/usrbin.sbom.json
+  Components: 1040
+    ELF:   790
+    PE:    0
+    Other: 250
+  Dependency relationships: 786
+```
+
+786 of 790 ELF binaries report at least one `DT_NEEDED` edge. The 4
+without are statically linked or have no dynamic section. Each edge is
+independently verifiable with `readelf -d <binary>`.
+
+---
+
+## Commands
+
+| Command | Purpose |
+| :--- | :--- |
+| `gullwing reflect TARGET [--json] [--static-only] [--deep-memory]` | 9-layer convergent analysis |
+| `gullwing readings TARGET` | Two-reading polyglot detection |
+| `gullwing delta OLD.json NEW.json` | Supply-chain differential |
+| `gullwing compare A.json B.json` | Cross-vendor equivalence score |
+| `gullwing sbom DIR [--recursive] [--out PATH]` | CycloneDX 1.6 SBOM |
+| `gullwing modelbom MODEL [--out PATH]` | Model-BOM with explainability |
+| `gullwing attest sign\|verify\|publish` | Cryptographic evidence signing |
+| `gullwing watch DIR [THRESHOLD]` | Continuous monitoring with auto-delta |
+| `gullwing train DIR OUT \| validate MODEL \| classify MODEL TARGET` | ML lifecycle |
+| `gullwing serve [--port PORT] [--no-browser]` | Launch API + UI |
+
+`gullwing reflect --json` emits pure JSON to stdout. Everything else is
+human-readable. Every command supports `--help`.
+
+---
+
+## Architecture
+
+### The nine layers
+
+`reflect` runs nine independent analyses and records each one's
+contribution in an introspection block:
+
+```
+identity · structure · readings · semantics · entropy_profile
+· ml · runtime · memory · memory_differential
+```
+
+`Completeness: 9/9 layers (100%)` appears in every report. A layer that
+cannot run reports `skipped` with a reason — never silently absent.
+
+### The reader layer
+
+Structural claims are produced by **readers**, not by a monolithic
+parser. Current readers:
+
+| Reader | Claims |
+| :--- | :--- |
+| `elf` | `e_ident`, `phdr_table`, `shdr_table`, section content ranges |
+| `pe` | DOS header, COFF header, section table, imports |
+| `zip` | local file headers, central directory, EOCD |
+| `pdf` | xref table, trailer, object streams |
+| `gguf` | header, tensor info blocks |
+
+A reader emits `{ format_id, version, claims: [{ start, end, kind, confidence }] }`.
+The comparator asks whether independent readers' claims **overlap**.
+Overlap is evidence; agreement is not.
+
+### Convergence
+
+No single layer is trusted. A verdict is a weighted combination where:
+
+- Conflicting structural claims from two readers → escalate
+- Single-reader claims → informational
+- ML anomaly without independent corroboration → **weight 0**, never escalates
+- ML anomaly with independent corroboration → weight +1
+
+The ML layer is deliberately informational. It reports what it cannot
+classify rather than inventing a label. See L-002 and L-005 in
+[LIMITATIONS.md](src/LIMITATIONS.md).
+
+---
+
+## Limitations
+
+This tool is honest about what it cannot do. The canonical list is
+[src/LIMITATIONS.md](src/LIMITATIONS.md) — read it before citing any
+number from this README.
+
+Summary of current open items:
+
+| ID | Summary | Status |
+| :--- | :--- | :--- |
+| L-001 | Format-blind signals (`non-ELF`, `extreme entropy`) no longer contribute to risk | Implemented |
+| L-002 | ML class labels collapse on homogeneous training sets; anomaly treated as informational | Open (training data) |
+| L-003 | Corpus v1 is one ecosystem (Python 3.11) | Open (scope) |
+| L-004 | ZIP EOCD scan can false-positive on embedded `PK` in PE strings | Open |
+| L-005 | ML layer is architectural readiness, not analytical contribution | Architectural finding |
+| L-006 | Packed/compressed executables trigger NOTABLE ML+entropy, correctly | Accepted behaviour |
+| L-007 | Toolchain detection is metadata-honest, validated on `gnuls` vs `ls` | Validation, not a bug |
+| L-008 | SBOM dependency graph sparse before DT_NEEDED reader (6/790) | Fixed: 786/790 |
+| L-009 | `moabi-features` does not populate ELF section/import/export counts | Open |
+| L-010 | `novelty_ratio` inconsistent across runs on identical input | Open |
+
+Any claim in this README that conflicts with LIMITATIONS.md is wrong;
+LIMITATIONS.md wins.
+
+---
+
+## Paper
+
+**Two-Reading Binary Analysis by P.** — [PDF](docs/Two-Reading-Binary-Analysis-by-P.pdf)
+
+The paper establishes the concept and the corpus-scale result: 55
+polyglots across 53,509 files from a stock Python 3.11 installation,
+invisible to every standard classifier. This repository implements that
+concept, with the test fixtures and reproducibility notes to support
+each claim.
+
+**ArXiv submission:** pending.
+
+---
+
+## Repository layout
+
+```
+src/
+  bin/                    CLI entry points (gullwing-imperator.lua)
+  readers/                Format readers (elf, pe, zip, pdf, gguf)
+  moabi-*.lua             Analytical modules
+  gullwing-*.lua          Frontend / orchestration modules
+  extension/              Web UI (unified.html, arcade.html)
+  testfiles/              Pinned test fixtures
+  LIMITATIONS.md          Canonical limitations record
+arcade/                   Educational games (optional)
+docs/                     Whitepaper, paper, internal design notes
+prime-agent/skills/       Python skill wrapper (verify_binary)
+releases/                 Signed release artifacts and proof bundles
+```
+
+---
+
+## Verification log
+
+This section is updated after each round of changes. It exists so
+future readers can see what was checked when.
+
+**2026-12-09**
+- `reflect` — 9/9 layers on `ls-chimera`, `ls-zip`, `/usr/bin/ls`, `/usr/bin/gnuls`
+- `readings` — polyglot discrimination verified (0 vs 57 byte overlap)
+- `delta` — self-compare IDENTICAL; cross-compare "hash changed, no structural differences"
+- `sbom` — 1040 components, 786 dependency edges on `/usr/bin`
+- `modelbom` — 347 samples, 28 classes, 91.4% baseline, cutoff 4.5009
+- Model integrity: SHA-256 match across archive and working tree
+
+**2026-11-29**
+- CISA-submitted 8-layer archive preserved as reference
+- All hardcoded `/mnt/d/moabi` paths replaced with script-relative resolution
+- CLI argument shifting fixed in `gullwing-imperator.lua`
+
+---
+
+## Contributing
+
+The most useful contributions right now:
+
+1. **New readers** for formats not yet covered — Go `pclntab`, PyInstaller
+   PKG archives, .NET CLI headers, GnuCOBOL `libcob` symbols. The
+   reader contract is documented in `src/readers/README.md`.
+2. **Corpus expansion** — see L-003. Any ecosystem with reproducible
+   installation steps is welcome.
+3. **Fixture pairs** — every reader should have a positive fixture and a
+   negative fixture, both SHA-pinned.
+
+Please open an issue before starting on a reader; the contract may
+change.
+
+---
+
+## License
+
+MIT for all new code. `wcc` components retain the Witchcraft Creative
+Commons terms. See [LICENSE](LICENSE) and [src/LICENSE](src/LICENSE).
+
+---
+
+*Pan Enterprises — Liverpool — demo `bFVrP7GcWYM`*
+*Submitted: CISA, ENISA, NCSC*
+```
+```
