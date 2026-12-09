@@ -134,7 +134,7 @@ Alerts flow from Gullwing → Bus → Dashboard in microseconds. No polling. No 
 
 ---
 
-## 🔬 The 8-Layer Convergent Model
+## 🔬 The old 8-Layer Convergent Model
 
 ```
                      Target Binary
@@ -164,6 +164,32 @@ Alerts flow from Gullwing → Bus → Dashboard in microseconds. No polling. No 
 
 ---
 
+Now, 9 Layers
+
+                     Target Binary
+                           │
+    ┌──────────────────────┼──────────────────────┐
+    ▼                      ▼                      ▼
+[1. IDENTITY]        [2. STRUCTURE]        [3. SEMANTICS]
+(Path, Size, SHA256) (Headers, Sections)   (Libraries, Symbols)
+    │                      │                      │
+    ├──────────────────────┼──────────────────────┤
+    ▼                      ▼                      ▼
+[4. ENTROPY]         [5. MACHINE LEARNING]  [9. POLYGLOT ANALYSIS]
+(Global/Windowed)    (Anomaly Detection)    (Multi-Reader Overlap)
+    │                      │                      │
+    ├──────────────────────┼──────────────────────┤
+    ▼                      ▼                      │
+[6. RUNTIME] ────────► [7. MEMORY] ────────► [8. MEMORY DIFF]
+(Syscall Profile)    (Page Mappings)       (Disk vs Memory Δ)
+    │                      │                      │
+    └──────────┬───────────┴──────────────────────┘
+               ▼
+       [CONVERGENCE]
+ (Risk & Novelty Verdict)
+
+ ---
+
 ## 🧬 Key Capabilities
 
 - **8-layer convergent analysis** — identity, structure, semantics, entropy, ML, runtime, memory, memory differential
@@ -184,23 +210,29 @@ Alerts flow from Gullwing → Bus → Dashboard in microseconds. No polling. No 
 - **Cross-Platform** — Linux ELF + Windows PE from WSL
 - **Cross-Architecture** — ARM, RISC-V, MIPS via QEMU
 - **Reflexive Security** — the platform watches itself
-
+- **9-layer convergent analysis** — identity, structure, semantics, entropy, ML, runtime, memory, memory differential, and **polyglot/multi-reader overlap detection** (defeating the "single-reading assumption" of standard tools).
+  
 ---
 
 ## 📊 Performance
 
-Full 8-layer analysis on `/usr/bin/ls` (142KB ELF64): **~25ms**
+Full 9-layer analysis on `/usr/bin/ls` (142KB ELF64): **~25ms**
 
 | Layer | Time |
 |-------|------|
 | Identity | ~10 ms |
-| Structure | <1 ms |
-| Semantics | <1 ms |
-| Entropy | <1 ms |
-| ML Classification | ~12 ms |
-| Runtime (strace) | ~35 ms |
-| Memory inspection | ~30 ms |
-| Memory differential | ~30 ms |
+| Structure | 0 ms(cached from identity) |
+| Semantics | 0 ms(cached) |
+| Entropy | 0 ms(cached) |
+| ML Classification | ~7.48 ms |
+| Runtime (strace) | ~452.51 ms |
+| Memory inspection | ~65.28 ms |
+| Memory differential | ~0.00 ms (disabled without --deep-memory) |
+| Two-Reading Binary Analysis | /usr/bin/gnuls | 150,568 bytes (~147 KB) | ~562.78 ms
+| Two-Reading Binary Analysis | /usr/bin/ls | 11,807,104 bytes (~11 MB)	| ~546.93 ms
+| Two-Reading Binary Analysis | ls-zip | 11,352,487 bytes	| ~89.94 ms
+| Two-Reading Binary Analysis | ls-chimera | 11,352,374 bytes	83.45 ms (static-only) | ~211.81 ms (full)
+| Full 9-layer | total | ~562.78 ms
 
 Static-only analysis: ~25ms. Fleet alert fan-out: microseconds.
 
