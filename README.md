@@ -23,7 +23,7 @@
 
 > *"Lua is Portuguese for Moon. Moon is reflection."*
 
-**Convergent Binary Intelligence Platform** — 8-layer analysis of ELF and PE executables in under 25ms. In-process. Local. Air-gapped. Open source.
+**Convergent Binary Intelligence Platform** — 9-layer analysis of ELF and PE executables in under 25ms. In-process. Local. Air-gapped. Open source.
 
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![CISA Submitted](https://img.shields.io/badge/CISA-submitted-blue)](https://www.cisa.gov/resources-tools/services)
