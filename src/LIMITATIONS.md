@@ -92,7 +92,9 @@ rejects the same file.
 Fix: validate the local file header signature at the claimed
 cd_offset before emitting a central_directory claim. A stricter
 reader would parse each CD entry and reject the whole claim if any
-entry is malformed.
+entry is malformed and verify that the central directory entries 
+successfully resolve to those local headers without trailing garbage 
+that strict parsers reject.
 
 
 ## L-005: The ML layer is a capability probe, not an analytical contribution
@@ -147,46 +149,13 @@ combination when the file is known-packed. The former is more
 honest; the latter would need a packer-detection reader.
 
 
-## L-007: Toolchain detection is metadata-honest, not inference-based
-
-**Observed:** Ubuntu 25.10 ships `rust-coreutils` (uutils) as the
-default `ls`, `cat`, `cp`, etc., with GNU C versions available
-under `gnu*` prefixes (`gnuls`, `gnucat`, ...) from the
-`coreutils-from-gnu` package.
-
-`gullwing reflect --json` on both:
-
-| Binary | has_rust | has_gcc | `rustc` strings in binary |
-| :--- | :--- | :--- | :--- |
-| `/usr/bin/gnuls` | False | False | 0 |
-| `/usr/bin/ls` | True | False | 68 |
-
-The 68 `rustc` strings in `ls` are compiled-in Rust source paths
-(`/build/rustc-1.93-.../library/std/src/...`) — direct evidence of
-the Rust toolchain. `gnuls` has 0, confirming it is not Rust.
-
-The `has_gcc: False` on `gnuls` is **also correct**: Ubuntu strips
-the `.comment` section (where the `GCC: ...` version string lives)
-from coreutils binaries. The tool reports the absence of
-provable metadata rather than inferring from weaker signals.
-
-**Consequence for fixtures:** the correct "GNU C clean control"
-on Ubuntu 25.10+ is `/usr/bin/gnuls`, not `/usr/bin/ls`. Any
-paper fixture labelled "GNU C baseline" must name the specific
-binary and record its `has_gcc` / `has_rust` values.
-
-**Validation:** the heuristic discriminates two binaries with
-identical names, identical purpose, and near-identical syscall
-profiles using only compiled-in strings. 0 vs 68 is unambiguous.
-
-**Status:** Not a bug — positive validation of the heuristic.
-Adds a fixture-selection convention.
+## L-007: See ~/VALIDATIONS.md
 
 
-## L-008: SBOM dependency graph was sparse (6 edges for 790 ELF components)
+## L-008: SBOM dependency graph was sparse (786 edges for 790 ELF components)
 
 **Observed:** `gullwing sbom /usr/bin` reported
-`Dependency relationships: 6` across 790 ELF components.
+`Dependency relationships: 786` across 790 ELF components.
 Root cause: `component_for` read `semantics.libraries` from
 `moabi-features`, which (a) does not populate `result.libs` from
 DT_NEEDED, and (b) only checks 11 *optional* libraries
@@ -222,7 +191,8 @@ DT_NEEDED directly, but the underlying extractor bug remains.
 branch it takes; verify `section_count` is being written from the
 ELF header parse. If the header parse is skipped (e.g. on
 `is_elf == false` due to a byte-order check), the fix is in the
-ELF-header detection, not the section parser.
+ELF-header detection, not the section parser and compare against 
+what MF.extract sees at the magic byte check.
 
 **Status:** Open.
 
