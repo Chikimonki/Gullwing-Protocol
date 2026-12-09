@@ -1,4 +1,16 @@
 #!/usr/bin/env luajit
+
+local function abs_dir()
+    local p = (debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"):gsub("[/\\]$", "")
+    if p:sub(1, 1) ~= "/" then
+        local cwd = os.getenv("PWD") or (io.popen("pwd"):read("*l"))
+        p = cwd .. "/" .. p
+    end
+    return p
+end
+local SRC = abs_dir()
+package.path = SRC .. "/?.lua;" .. package.path
+
 --============================================================================
 --  GULLWING-COMPARE v1.0 — Cross-Vendor Binary Equivalence
 --  Answers: do these two binaries do the same thing?
@@ -296,4 +308,11 @@ local function main()
     return 0
 end
 
-main()
+-- Auto-run only when invoked directly as gullwing-compare
+local invoked_directly = arg and arg[0] and arg[0]:match("gullwing%-compare")
+
+if invoked_directly then
+    main()
+end
+
+return { main = main }

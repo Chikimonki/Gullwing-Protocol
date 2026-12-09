@@ -129,6 +129,50 @@ claim. When a diverse, labelled, held-out corpus exists for binary
 structure, the ML layer becomes an analytical contribution. Until
 then, its contribution is architectural.
 
+## L-005: Two-reading polyglot discrimination verified on ELF+ZIP fixtures
+
+**Verified:** 2026-11-28
+
+**Paper reference.** The theoretical basis and corpus-scale results are in
+`docs/Two-Reading-Binary-Analysis-by-P.pdf` (Cooney, 2026): a two-reading
+comparator built on a reader abstraction that emits byte-range claims,
+applied to 53,509 files from a stock Python 3.11 installation, finding
+55 PE+ZIP polyglots — none of which `file(1)`, `unzip`, or Python's
+`zipfile` reports as multi-typed. That paper establishes the *concept* and
+the *corpus result*. This entry documents the *implementation* of that
+concept inside the current 9-layer Gullwing tree, and the reproducible
+test that proves it works.
+
+**Result.** `moabi-reflect` on two 11 MB ELF+ZIP fixtures:
+
+| Fixture | Readers | Overlap | Conflicts | Risk | Novelty |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `ls-zip` (coherent polyglot) | elf, zip | 0 bytes | 0 | NOTABLE (2) | EXTREME (63.49×) |
+| `ls-chimera` (contested polyglot) | elf, zip | 57 bytes | 1 | SUSPICIOUS (3) | EXTREME (63.49×) |
+
+The 57-byte overlap in `ls-chimera` occurs at `0x00AD30D7–0x00AD310F`,
+matching the paper's reported central-directory/section-header overlap
+class (L-003). The clean `ls-zip` is classified NOTABLE because the two
+readers agree on layout; the chimera is escalated to SUSPICIOUS because
+the readers claim the same bytes for different structures. Convergence
+escalates on *byte-level conflict*, not on format-blind signals — which
+is the behavioural proof that L-001's recalibration is active.
+
+**What this proves.** The 9th layer (readings + comparator + convergence)
+is not a concept. It has:
+- a working code path (`moabi-readings.lua`, `readers/{elf,pe,zip,pdf,gguf}.lua`)
+- a reproducible test (`src/testfiles/ls-zip`, `src/testfiles/ls-chimera`)
+- a verifiable output (the table above, reproducible via `gullwing readings`)
+- a theoretical foundation (the paper) and a corpus-scale precedent (55/802)
+
+**Open follow-ups.**
+- ML class assignment (`DLLs`, 59.77% confidence) reflects homogeneous
+  training corpus — see L-002.
+- Identity layer at ~1.1 s on an 11 MB file is dominated by SHA-256;
+  investigate whether this is a multi-pass read or a Lua-vs-Zig hash path.
+- Runtime layer reports "ok" but "trace unavailable" — should report
+  "degraded" when trace data is absent.
+
 
 ## L-006: Packed/compressed executables trigger ML+entropy NOTABLE
 

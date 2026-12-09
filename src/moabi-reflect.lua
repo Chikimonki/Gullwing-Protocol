@@ -549,7 +549,7 @@ local function main()
             local name = target:match("([^/]+)$") or "unknown"
             local output = "/mnt/d/moabi/reports/" .. name .. ".evidence.json"
             ev.write_json(e, output)
-            print("JSON written: " .. output)
+            
         end
 
         return 0
@@ -649,17 +649,21 @@ local function main()
         local name = target:match("([^/]+)$") or "unknown"
         local output = "/mnt/d/moabi/reports/" .. name .. ".evidence.json"
         ev.write_json(e, output)
-        print("JSON written: " .. output)
+        
     end
 
     return 0
 end
 
-local ok, result = pcall(main)
+local invoked_directly = arg and arg[0] and arg[0]:match("moabi%-reflect")
 
-if not ok then
-    io.stderr:write("\nERROR: " .. tostring(result) .. "\n")
-    os.exit(1)
+if invoked_directly then
+    local ok, result = pcall(main)
+    if not ok then
+        io.stderr:write("\nERROR: " .. tostring(result) .. "\n")
+        os.exit(1)
+    end
+    os.exit(result or 0)
 end
 
-os.exit(result or 0)
+return { main = main }

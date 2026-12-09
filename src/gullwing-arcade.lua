@@ -2,7 +2,7 @@
 --  GULLWING ARCADE v2.0 — Assembly Golf Engine (Beginner Friendly)
 --============================================================================
 
-local SRC = "/mnt/d/The-Gullwing-Protocol/CORE/gullwing-cormorant/src"
+local SRC = (debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"):gsub("[/\\]$", "")
 local REFLECT = SRC .. "/moabi-reflect.lua"
 
 -- ANSI colors for better feedback

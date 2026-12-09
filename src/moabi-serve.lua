@@ -3,9 +3,17 @@
 --  MOABI-SERVE v2.2 — Gullwing HTTP API
 --============================================================================
 
-local SRC = "/mnt/d/The-Gullwing-Protocol/CORE/gullwing-cormorant/src"
+local function abs_dir()
+    local p = (debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"):gsub("[/\\]$", "")
+    if p:sub(1, 1) ~= "/" then
+        local cwd = os.getenv("PWD") or (io.popen("pwd"):read("*l"))
+        p = cwd .. "/" .. p
+    end
+    return p
+end
+local SRC = abs_dir()
 local REFLECT = SRC .. "/moabi-reflect.lua"
-local MODEL_PATH = "/mnt/d/The-Gullwing-Protocol/CORE/gullwing-cormorant/reports/system.model"
+local MODEL_PATH = SRC:gsub("[/\\]src$", "") .. "/reports/system.model"
 local PORT = 9393
 
 package.path = SRC .. "/?.lua;" .. package.path
@@ -138,16 +146,22 @@ end
 --  SERVER
 -- ============================================================================
 
+local function respond(client, code, body)
+    client:send(string.format("HTTP/1.1 %d %s\r\nContent-Type: application/json\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\nContent-Length: %d\r\n\r\n%s", code, code==200 and "OK" or "Error", #body, body))
+    client:close()
+end
+
 local function handle_run_game(params)
     local game = params.game or "golf"
     local level = params.level or ""
+    local root = SRC:gsub("/src$", "")  -- resolves to /mnt/d/moabi or /mnt/d/dsh-work/moabi
     local games = {
         golf = SRC .. "/gullwing-arcade.lua",
-        cobol = SRC:gsub("/src$", "") .. "/arcade/cobol-quest/game.lua",
-        detective = SRC:gsub("/src$", "") .. "/arcade/binary-detective/game.lua",
-        entropy = SRC:gsub("/src$", "") .. "/arcade/entropy-hunter/game.lua",
-        procurement = SRC:gsub("/src$", "") .. "/arcade/procurement-pursuit/game.lua",
-        fleet = SRC:gsub("/src$", "") .. "/arcade/fleet-commander/game.lua",
+        cobol = root .. "/arcade/cobol-quest/game.lua",
+        detective = root .. "/arcade/binary-detective/game.lua",
+        entropy = root .. "/arcade/entropy-hunter/game.lua",
+        procurement = root .. "/arcade/procurement-pursuit/game.lua",
+        fleet = root .. "/arcade/fleet-commander/game.lua",
     }
     local path = games[game]
     if not path then
@@ -158,15 +172,18 @@ local function handle_run_game(params)
         cmd = cmd .. " " .. shq(level)
     end
     cmd = cmd .. " 2>&1"
-    local f = io.popen(cmd)
-    local output = f:read("*a")
+        local f = io.open(path, "r")
+    if not f then
+        return 404, json.encode({error="game file not found", game=game, path=path})
+    end
     f:close()
-    return 200, json.encode({game=game, level=level, output=output})
-end
-
-local function respond(client, code, body)
-    client:send(string.format("HTTP/1.1 %d %s\r\nContent-Type: application/json\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\nContent-Length: %d\r\n\r\n%s", code, code==200 and "OK" or "Error", #body, body))
-    client:close()
+    return 200, json.encode({
+        game = game,
+        level = level,
+        path = path,
+        available = true,
+        message = "Game found and ready.",
+    })
 end
 
 local function start()
@@ -189,12 +206,17 @@ local function start()
                 elseif path == "/mcp" then code, resp = handle_mcp()
                 elseif path == "/health" then code, resp = handle_health()
                 elseif path == "/reflect" and method == "POST" then code, resp = handle_reflect(params)
+                elseif path:match("^/run%-game") then
+                    local qs = path:match("%?(.*)$") or ""
+                    local qparams = {}
+                    for k, v in qs:gmatch("([^&=]+)=([^&=]*)") do qparams[k] = v end
+                    code, resp = handle_run_game(qparams)
+
                 elseif path == "/nl" and method == "POST" then code, resp = handle_nl(params)
                 elseif path == "/wcc" and method == "POST" then code, resp = handle_wcc(params)
                 elseif path == "/wcc/deep" and method == "POST" then code, resp = handle_wcc_deep(params)
                 elseif path == "/metamorph/compare" and method == "POST" then code, resp = handle_metamorph(params)
                 elseif path == "/llm" and method == "POST" then code, resp = handle_llm(params)
-                elseif path == "/api/run-game" and method == "POST" then code, resp = handle_run_game(params)
                 end
                 respond(client, code, resp)
             else client:close() end
@@ -203,44 +225,3 @@ local function start()
 end
 
 start()
-
--- Static file serving for extension HTML files
-local function serve_static(path)
-    if not path or path == "/" then
-        path = "/unified.html"
-    end
-    
-    -- Sanitize path
-    if path:find("%.%.") or path:find("//") then
-        return 403, "Forbidden"
-    end
-    
-    local full_path = EXT_DIR .. path
-    local file = io.open(full_path, "rb")
-    if not file then
-        return 404, "Not found"
-    end
-    
-    local content = file:read("*all")
-    file:close()
-    
-    -- Determine content type
-    local content_type = "text/html"
-    if path:match("%.css$") then
-        content_type = "text/css"
-    elseif path:match("%.js$") then
-        content_type = "application/javascript"
-    elseif path:match("%.png$") then
-        content_type = "image/png"
-    elseif path:match("%.json$") then
-        content_type = "application/json"
-    end
-    
-    return 200, content, content_type
-end
-
--- Add to request handler (find where requests are processed)
--- Look for the main request handler and add:
--- if method == "GET" and path:match("%.html?$") or path:match("%.js$") or path:match("%.css$") then
---     return serve_static(path)
--- end

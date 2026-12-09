@@ -1,4 +1,16 @@
 #!/usr/bin/env luajit
+
+local function abs_dir()
+    local p = (debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"):gsub("[/\\]$", "")
+    if p:sub(1, 1) ~= "/" then
+        local cwd = os.getenv("PWD") or (io.popen("pwd"):read("*l"))
+        p = cwd .. "/" .. p
+    end
+    return p
+end
+local SRC = abs_dir()
+package.path = SRC .. "/?.lua;" .. package.path
+
 --============================================================================
 --  MOABI-DELTA v1.0 — Binary Supply Chain Differential Comparator
 --============================================================================
@@ -215,6 +227,13 @@ local function main()
     return d.change_count > 0 and 1 or 0
 end
 
-local ok, ret = pcall(main)
-if not ok then io.stderr:write("\nERROR: " .. tostring(ret) .. "\n"); os.exit(1) end
-os.exit(ret or 0)
+-- Auto-run only when invoked directly as moabi-delta
+local invoked_directly = arg and arg[0] and arg[0]:match("moabi%-delta")
+
+if invoked_directly then
+    local ok, ret = pcall(main)
+    if not ok then io.stderr:write("\nERROR: " .. tostring(ret) .. "\n"); os.exit(1) end
+    os.exit(ret or 0)
+end
+
+return { main = main }

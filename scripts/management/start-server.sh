@@ -29,7 +29,7 @@ fi
 
 # Start the server
 echo "Starting server..."
-cd /mnt/d/The-Gullwing-Protocol/CORE/gullwing-cormorant
+cd "$(dirname "$0")/../.."
 nohup luajit src/moabi-serve.lua > /tmp/gullwing-server.log 2>&1 &
 SERVER_PID=$!
 echo $SERVER_PID > /tmp/gullwing-server.pid

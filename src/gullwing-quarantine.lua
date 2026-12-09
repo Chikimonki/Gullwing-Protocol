@@ -3,8 +3,8 @@
 
 local function shq(s) return "'" .. tostring(s):gsub("'", "'\\''") .. "'" end
 
-local SRC = "/mnt/d/The-Gullwing-Protocol/CORE/gullwing-cormorant/src"
-local QUARANTINE_DIR = "/mnt/d/The-Gullwing-Protocol/CORE/gullwing-cormorant/quarantine"
+local SRC = (debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"):gsub("[/\\]$", "")
+local QUARANTINE_DIR = SRC:gsub("[/\\]src$", "") .. "/quarantine"
 
 -- Create quarantine directory if it doesn't exist
 os.execute("mkdir -p " .. shq(QUARANTINE_DIR))

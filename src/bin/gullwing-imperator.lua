@@ -4,7 +4,9 @@
 --  One binary to rule them all: reflect, watch, attest, delta, compare.
 --============================================================================
 
-local SRC = "/mnt/d/Gullwing/Gullwing-Protocol/src"
+-- At the top of src/bin/gullwing-imperator.lua, replace line 4:
+local SCRIPT_DIR = (debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"):gsub("[/\\]$", "")
+local SRC = SCRIPT_DIR:gsub("[/\\]bin$", "")
 package.path = SRC .. "/?.lua;" .. package.path
 
 -- ============================================================================
@@ -72,6 +74,11 @@ local COMMANDS = {
         usage  = "readings TARGET",
         module = "moabi-readings",
     },
+    serve = {
+    help = "Start the web UI and open it in a browser",
+    usage = "serve [--port PORT] [--no-browser]",
+    module = "gullwing-serve",  -- or handle inline
+    },
 }
 
 -- ============================================================================
@@ -117,26 +124,33 @@ local function main()
         return 1
     end
 
-    -- Load the module
-    local ok, mod = pcall(require, config.module)
-    if not ok then
-        io.stderr:write("Cannot load module '" .. config.module .. "': " .. tostring(mod) .. "\n")
-        return 1
-    end
-
-    -- Shift args: arg[2] becomes arg[1] for the sub-module
+    -- Shift args BEFORE loading the module.
+    -- Modules may capture arg[1] at load time (module scope), not inside main().
     local sub_args = {}
     for i = 2, #arg do
         sub_args[i - 1] = arg[i]
     end
-
-    -- Monkey-patch arg for the sub-module's main()
     local _arg = arg
     arg = sub_args
+
+    local ok, mod = pcall(require, config.module)
+    if not ok then
+        arg = _arg
+        io.stderr:write("Cannot load module '" .. config.module .. "': " .. tostring(mod) .. "\n")
+        return 1
+    end
+
+    if type(mod) ~= "table" then
+        arg = _arg
+        io.stderr:write("Module '" .. config.module .. "' did not return a table (got " .. type(mod) .. ")\n")
+        return 1
+    end
+
     local ok2, ret = pcall(mod.main or function()
         io.stderr:write("Module '" .. config.module .. "' has no main() function\n")
         return 1
     end)
+
     arg = _arg
 
     if not ok2 then

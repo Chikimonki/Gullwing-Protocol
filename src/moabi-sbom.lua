@@ -4,7 +4,8 @@
 --  Includes dependency trees, component relationships, and CVE metadata.
 --============================================================================
 
-local SRC = "/mnt/d/moabi/src"
+local SCRIPT_DIR = (debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"):gsub("[/\\]$", "")
+local DEFAULT_OUT = SCRIPT_DIR:gsub("[/\\]src$", "") .. "/reports/"
 package.path = SRC .. "/?.lua;" .. package.path
 
 local MF = require("moabi-features")
