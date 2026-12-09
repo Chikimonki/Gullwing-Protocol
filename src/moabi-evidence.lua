@@ -37,25 +37,51 @@ function M.converge(e)
     if sem and sem.libraries then expects_net = sem.libraries.libcurl or sem.libraries.libssl or sem.libraries.libcrypto or false end
     e._meta._expects_network = expects_net; e._meta._expects_plain = not expects_net
 
-    if st and st.is_elf == false then risk_sig("non-ELF object", 2) end
+    -- L-001: non-ELF and extreme entropy are format-blind signals. They
+    -- fire on every compressed non-ELF file (JPEG, MP4, PDF) because
+    -- compression raises Shannon entropy by design. They are not
+    -- independent risk observations.
+    local rd = e.readings
+    local reader_count = (rd and rd.reader_count) or 0
+    local is_non_elf = st and st.is_elf == false
+
+    -- non-ELF is a classification, not a risk signal (L-001 fix 1).
+    -- Move it to signals at weight 0, do not add to risk_score.
+    if is_non_elf then
+        signals[#signals+1] = "non-ELF object (classification, not risk)"
+    end
 
     if ml and ml.anomaly then
-        local avg = tonumber(ml.avg_dist) or 0; local thr = tonumber(ml.threshold) or 1
-        novelty_ratio = thr > 0 and avg / thr or 0; e._meta.ml_novelty_ratio = novelty_ratio
+        local avg = tonumber(ml.avg_dist) or 0
+        local thr = tonumber(ml.threshold) or 1
+        novelty_ratio = thr > 0 and avg / thr or 0
+        e._meta.ml_novelty_ratio = novelty_ratio
         if novelty_ratio >= 3 then novelty_score = novelty_score + 3
         elseif novelty_ratio >= 1.5 then novelty_score = novelty_score + 2
         elseif novelty_ratio > 1 then novelty_score = novelty_score + 1 end
 
         local cor, reasons = 0, {}
-        if st and st.is_elf == false then cor=cor+1; reasons[#reasons+1]="non-ELF" end
-        if ep and ep.global and ep.global > 7.5 then cor=cor+1; reasons[#reasons+1]="extreme entropy" end
+        -- L-001 fix 3: for non-ELF files, extreme entropy is a
+        -- consequence of the format, not independent evidence for the
+        -- ML anomaly. Do not count it as corroboration.
+        if not is_non_elf then
+            if ep and ep.global and ep.global > 7.5 then
+                cor=cor+1; reasons[#reasons+1]="extreme entropy"
+            end
+        end
         if rt and rt.attempted ~= false then
-            if rt.exec_count == 1 and rt.total and rt.total < 10 then cor=cor+1; reasons[#reasons+1]="stub-like execution" end
-            if e._meta._expects_plain and rt.net_ratio and rt.net_ratio > 0.1 then cor=cor+1; reasons[#reasons+1]="unexpected network" end
+            if rt.exec_count == 1 and rt.total and rt.total < 10 then
+                cor=cor+1; reasons[#reasons+1]="stub-like execution"
+            end
+            if e._meta._expects_plain and rt.net_ratio and rt.net_ratio > 0.1 then
+                cor=cor+1; reasons[#reasons+1]="unexpected network"
+            end
         end
         if cor >= 2 then risk_sig("ML novelty corroborated by "..cor.." signals ("..table.concat(reasons,", ")..")", 3)
         elseif cor == 1 then risk_sig("ML novelty weakly corroborated ("..reasons[1]..")", 1)
-        elseif novelty_ratio > 1 then signals[#signals+1] = string.format("ML novelty uncorroborated (%.2fx threshold) — informational only", novelty_ratio) end
+        elseif novelty_ratio > 1 then
+            signals[#signals+1] = string.format("ML novelty uncorroborated (%.2fx threshold) — informational only", novelty_ratio)
+        end
     end
 
     if mm and mm.profiled then
