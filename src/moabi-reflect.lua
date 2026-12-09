@@ -4,8 +4,17 @@
 -- Normal path: standard memory telemetry.
 -- --deep-memory: optional standalone disk/memory differential analysis.
 
-local SRC = "/mnt/d/moabi"
-package.path = SRC .. "/src/?.lua;" .. package.path
+local function abs_dir()
+    local p = (debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"):gsub("[/\\]$", "")
+    if p:sub(1, 1) ~= "/" then
+        local cwd = os.getenv("PWD") or (io.popen("pwd"):read("*l"))
+        p = cwd .. "/" .. p
+    end
+    return p
+end
+local SRC_DIR = abs_dir()                        -- /path/to/repo/src
+local SRC = SRC_DIR:gsub("[/\\]src$", "")        -- /path/to/repo
+package.path = SRC_DIR .. "/?.lua;" .. package.path
 
 local ev = require("moabi-evidence")
 local MF = require("moabi-features")
@@ -14,7 +23,7 @@ local pe_mod = require("moabi-pe")
 local diff_mod = require("moabi-diff")
 local clock = require("moabi-clock")
 
-local DEFAULT_MODEL = "/mnt/d/moabi/reports/system.model"
+local DEFAULT_MODEL = SRC .. "/reports/system.model"
 local LOG2 = math.log(2)
 local EPSILON = 1e-10
 
@@ -420,7 +429,7 @@ local function sense_runtime(target, static_only)
     }, now_ms() - start
 end
 
-local function reflect_pe(target)
+local function reflect_pe(target, json_out)
     local pe, err = pe_mod.analyze(target)
 
     if not pe then
@@ -450,7 +459,7 @@ local function reflect_pe(target)
         libraries[dll] = true
     end
 
-        local readings_start = now_ms()
+    local readings_start = now_ms()
     local ok_rd, readings_mod = pcall(require, "moabi-readings")
     if ok_rd and readings_mod and readings_mod.analyze then
         local r = readings_mod.analyze(target)
@@ -499,7 +508,9 @@ local function reflect_pe(target)
         ev.set_ml(e, ml_result, "moabi-ml/inline", ml_time)
     end
     ev.converge(e)
-    ev.print_report(e)
+    if not json_out then
+        ev.print_report(e)
+    end
     return e
 end
 
@@ -529,6 +540,7 @@ local function main()
     local static_only = false
     local deep_memory = false
     local json_out = false
+    local containment = false
 
     local i=2; while i<=#arg do
         if arg[i]=="--static-only" then static_only=true
@@ -543,13 +555,10 @@ local function main()
     local magic = read_magic(target)
 
     if magic and magic:sub(1, 2) == "MZ" then
-        local e = reflect_pe(target)
+        local e = reflect_pe(target, json_out)
 
         if json_out then
-            local name = target:match("([^/]+)$") or "unknown"
-            local output = "/mnt/d/moabi/reports/" .. name .. ".evidence.json"
-            ev.write_json(e, output)
-            
+            ev.write_json(e, "/dev/stdout")
         end
 
         return 0
@@ -571,7 +580,7 @@ local function main()
 
     local ml_result, ml_time =
         classify(model_path, static.vec)
-    
+
     local readings_start = now_ms()
     local ok_rd, readings_mod = pcall(require, "moabi-readings")
     if ok_rd and readings_mod and readings_mod.analyze then
@@ -643,13 +652,11 @@ local function main()
     end
 
     ev.converge(e)
-    ev.print_report(e)
 
     if json_out then
-        local name = target:match("([^/]+)$") or "unknown"
-        local output = "/mnt/d/moabi/reports/" .. name .. ".evidence.json"
-        ev.write_json(e, output)
-        
+        ev.write_json(e, "/dev/stdout")
+    else
+        ev.print_report(e)
     end
 
     return 0
