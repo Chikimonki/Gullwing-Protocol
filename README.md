@@ -1,5 +1,25 @@
 # 🦅 Gullwing Protocol — 9 Layered Binary Inspection Suite
 
+<p align="center">
+  <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT">
+  <img src="https://github.com/Chikimonki/Gullwing-Protocol/actions/workflows/main.yml/badge.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/CRA-Sep%2011%2C%202026-blue.svg" alt="CRA Ready">
+  <img src="https://img.shields.io/badge/CISA-Submitted-green.svg" alt="CISA Submitted">
+  <img src="https://img.shields.io/badge/Open%20Source-100%25-brightgreen.svg" alt="Open Source">
+  <img src="https://img.shields.io/badge/Lua-74.7%25-blue.svg" alt="Lua">
+  <img src="https://img.shields.io/badge/Zig-14.7%25-orange.svg" alt="Zig">
+  <img src="https://img.shields.io/badge/Platform-Linux%20%7C%20WSL%20%7C%20macOS-lightgrey.svg" alt="Platform">
+  <img src="https://img.shields.io/badge/PRs-Welcome-brightgreen.svg" alt="PRs Welcome">
+</p>
+
+<p align="center">
+  <strong>A complete security department in a box: detect, audit, comply, and explain —<br>fully open-source, fully air-gapped, running on your infrastructure.</strong>
+</p>
+
+<p align="center">
+  <em>"The Cormorant dives. The Gullwing watches. The Kestrel carries. The Solver proves."</em>
+</p>
+
 
 > *"Lua is Portuguese for Moon. Moon is reflection."*
 
