@@ -1,6 +1,5 @@
 # 🦅 Gullwing Protocol — 9 Layered Binary Inspection Suite
 
-# 🦅 Gullwing Protocol — The Cormorant - WSL2 - Ubuntu
 
 > *"Lua is Portuguese for Moon. Moon is reflection."*
 
