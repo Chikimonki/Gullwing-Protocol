@@ -30,3 +30,4 @@ src/testfiles/*
 .aider*
 src.pre-path-fix/
 scripts.pre-path-fix/
+CISA-ENISA.txt
