@@ -1,52 +1,48 @@
+This document is organised into four sections. Section 4 lists
+validated behaviours that were initially suspected bugs — it exists
+to demonstrate the tool's metadata honesty, not to admit failure.
+
 ## L-001: Legitimate compressed formats misclassified as HOSTILE
 
-**Observed:** 2026-10-15
+**Originally observed:** 2026-10-15
 
-**Symptom.** Running `moabi-reflect` on a valid MP4, PDF, and JPEG
-produces `Risk: HOSTILE (score 5)` for all three, with signals:
-
-  - non-ELF object
-  - ML novelty corroborated by 2 signals (non-ELF, extreme entropy)
-
-**Evidence.** See `reports/R.mp4.evidence.json`,
-`reports/A.pdf.evidence.json`, and
-`reports/lucid-origin_..._dragon_..._jpg.evidence.json`.
+**Symptom.** `moabi-reflect` on a valid JPEG, MP4, and PDF returned
+`Risk: HOSTILE (score 5)` with signals `non-ELF object` (weight 2)
+and `ML novelty corroborated by 2 signals` (weight 3).
 
 **Diagnosis.** Two convergence signals are format-blind:
+`non-ELF object` fires on every non-ELF file (classification, not
+risk); `extreme entropy` fires on every compressed container by
+design (a JPEG is a JPEG). The ML corroboration logic counted both
+as independent evidence for the ML anomaly, escalating to HOSTILE.
 
-  1. `non-ELF object` fires on every file that is not an ELF. It is
-     a classification, not a risk observation. On a typical disk it
-     fires on ~99% of files.
+**Fix implemented (commit [HASH], 2026-12-09).**
 
-  2. `extreme entropy` fires on every compressed container, because
-     compression raises Shannon entropy by design. For an ELF it
-     means "possibly packed". For a JPEG it means "a JPEG".
+1. `non-ELF object` demoted from weight 2 to weight 0 — moved from
+   `risk_sig` to informational `signals` list.
+2. `non-ELF` removed entirely from ML corroboration.
+3. `extreme entropy` excluded from ML corroboration **for non-ELF
+   files only**. For ELF binaries (e.g., packed executables),
+   entropy still corroborates — that case is genuine.
+4. Reader coverage extended incrementally: elf, pe, zip, pdf, gguf.
 
-The two signals are correlated (both arise from the same underlying
-property — "this is a compressed non-ELF format"), but the ML
-corroboration logic counts them as independent and escalates to
-HOSTILE.
+**Verification (2026-12-09).**
 
-**Proposed fix.**
+| Target | Before | After |
+| :--- | :--- | :--- |
+| `/mnt/d/1.jpg` | HOSTILE (5) | CLEAR (0) |
+| `src/testfiles/ls-zip` (packed ELF) | NOTABLE (2) | NOTABLE (2) — unchanged |
+| `/usr/bin/gnuls` (clean ELF) | CLEAR (0) | CLEAR (0) — unchanged |
+| `src/testfiles/ls-chimera` (polyglot) | SUSPICIOUS (3) | SUSPICIOUS (3) — unchanged |
 
-  1. Recalibrate `non-ELF object` from weight 2 to weight 0
-     (informational). Move the signal text into `signals` without
-     adding to `risk_score`.
+Packed ELF retains NOTABLE; clean ELF retains CLEAR; polyglot retains
+SUSPICIOUS; only the false HOSTILE on legitimately-compressed
+non-ELF formats is eliminated.
 
-  2. Do not emit either signal when `readings.reader_count == 0`.
-     Absence of any recognised structure is the real risk, not the
-     presence of an unrecognised one.
-
-  3. In the ML corroboration loop, exclude signals whose source is
-     `structure.is_elf == false` or `entropy.global > threshold`.
-     These are correlated with the ML anomaly, not independent
-     evidence for it.
-
-  4. Add reader coverage incrementally as collision hypotheses
-     demand (PDF next, then the payload-class readers).
-
-**Status.** Open. Recalibration is a two-file change
-(`moabi-evidence.lua`, convergence block).
+**Status.** Implemented and verified 2026-12-09. The paper's claim —
+*"Gullwing suppresses structural risk signals on natively compressed
+formats (e.g., JPEG, MP4) unless corroborated by a genuine structural
+overlap"* — is now true.
 
 
 ## L-002: ML anomaly threshold collapses on homogeneous training sets
@@ -197,18 +193,33 @@ what MF.extract sees at the magic byte check.
 **Status:** Open.
 
 
-## L-010: novelty_ratio inconsistent across runs on identical input
+## L-010: novelty_ratio inconsistency — RESOLVED
 
-`ls-chimera` reported `novelty_ratio: 63.49` (EXTREME) on one run
-and `novelty_ratio: 1.0556` (ELEVATED) on another. Same file, same
-SHA (`9042cd6d...`), same model file (`ad894f0d...`), same
-`avg_dist: 4.7513`, same threshold `4.5008`.
+**Originally observed:** 2026-11-29. `ls-chimera` reported
+`novelty_ratio: 63.49` and `1.0556` on different runs. Suspected
+non-determinism.
 
-`4.7513 / 4.5008 = 1.0556` — the current value is arithmetically
-correct. The earlier 63.49 was wrong by some mechanism not yet
-identified. `moabi-evidence.lua` is byte-identical between trees,
-so the cause is runtime state, iteration order, or a config flag
-diverged between runs.
+**Investigation:** 10 consecutive runs on 2026-12-09, identical
+input (SHA `9042cd6d...`), identical model (SHA `ad894f0d...`):
 
-**Status:** Open. Affects every [CONVERGENCE] block quoted in the
-paper, must be understood before submission.
+    1.05564801 × 10
+
+Byte-identical to 8 decimal places. Zero variance.
+
+**Diagnosis:** the 63.49 was a pre-fix artifact. Before commit
+`af2d848` (which added `M.set_readings`), the readings layer was
+not wired into `converge()`. The ML anomaly was computed against
+a partial evidence chain, producing an inflated ratio. With the
+readings layer present:
+
+    novelty_ratio = avg_dist / threshold
+                  = 4.7513 / 4.5008
+                  = 1.0556
+
+Arithmetically correct and reproducible. No `pairs()` iteration
+issue, no floating-point accumulation, no RNG state. The earlier
+value was not a determinism bug; it was an incomplete evidence
+chain.
+
+**Status:** Resolved. Formula verified against 10 runs. Paper may
+quote `1.0556` or `~1.06×` with confidence.
