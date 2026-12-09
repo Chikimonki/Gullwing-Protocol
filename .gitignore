@@ -28,3 +28,5 @@ src/testfiles/*
 !src/testfiles/ls-zip
 !src/testfiles/ls-chimera
 .aider*
+src.pre-path-fix/
+scripts.pre-path-fix/
