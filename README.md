@@ -13,7 +13,7 @@
 
 **A complete security department in a box:** detect, audit, comply, and explain — fully open-source, fully air-gapped, running on your infrastructure.
 
-**Convergent Binary Intelligence Platform:** "9-layer convergent analysis of ELF and PE executables. Full analysis in 300–560 ms on a 147 KB ELF, depending on cache state. The two-reading comparator alone takes 30–160 ms; ML classification takes ~30 ms." In-process. Local. Air-gapped. Open source. "All timings measured on Toshiba Inspiron; 2026. Cache state and system load change these by up to 5×. The readings layer alone has been observed at 29 ms (warm) and 160 ms (cold) on the same binary. Reproducible claims must state cache state and load."
+**Convergent Binary Intelligence Platform:** "9-layer convergent analysis of ELF and PE executables. Full analysis in 300–560 ms on a 147 KB ELF, depending on cache state. The two-reading comparator alone takes 30–160 ms; ML classification takes ~30 ms." In-process. Local. Air-gapped. Open source. "All timings measured on Dell Inspiron; 2026. Cache state and system load change these by up to 5×. The readings layer alone has been observed at 29 ms (warm) and 160 ms (cold) on the same binary. Reproducible claims must state cache state and load."
 
 > *"Your pipeline secures what you build. Gullwing verifies what you received."*
 
