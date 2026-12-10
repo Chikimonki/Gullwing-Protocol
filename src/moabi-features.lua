@@ -59,7 +59,13 @@ function M.extract(path)
     if data:find("PyEval_",1,true) or data:find("libpython",1,true) then symbols.has_py_eval=true; feat.has_libpython=1 end
     if data:find("curl_easy_init",1,true) then symbols.has_curl_easy=true; feat.has_libcurl=1 end
     if data:find("SSL_CTX_new",1,true) then symbols.has_ssl_ctx=true; feat.has_libssl=1 end
-    local toolchain={has_gcc=data:find("GCC:",1,true)~=nil, has_zig=data:find("zig",1,true)~=nil, has_rust=data:find("rustc",1,true)~=nil}
+    local toolchain={
+        has_gcc  = data:find("GCC:", 1, true) ~= nil,
+        has_zig  = data:find("zig", 1, true) ~= nil,
+        has_rust = data:find("rustc", 1, true) ~= nil,
+        has_go   = data:find("go1.", 1, true) ~= nil
+                   or data:find("Go build ID", 1, true) ~= nil,
+    }
 
     local vec={}; for i,name in ipairs(FEATURE_NAMES) do vec[i]=feat[name] or 0.0 end
     return { data=data, size=size, feat=feat, vec=vec, libs=lib_list, symbols=symbols, toolchain=toolchain, source="moabi-features" }
