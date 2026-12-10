@@ -223,3 +223,66 @@ chain.
 
 **Status:** Resolved. Formula verified against 10 runs. Paper may
 quote `1.0556` or `~1.06×` with confidence.
+
+
+## L-011: `has_go` toolchain detection missing
+
+**Originally observed:** 2026-12-10
+
+**Symptom.** `gullwing reflect` on a Go 1.27.5 binary (statically
+linked, `Go BuildID=Kuq6RCS...` in `file` output) returned:
+
+    {'has_gcc': False, 'has_rust': False, 'has_zig': False}
+
+No `has_go` field exists. `moabi-features.lua` checked only three
+toolchains (gcc, rust, zig) and ignored Go entirely — despite the
+binary carrying provable Go metadata (`go1.27.5` strings,
+`.note.go.buildid` section).
+
+**Impact.** Go binaries — including Laravel Go applications, which
+compile to single binaries — were indistinguishable from an
+unknown-language ELF in the toolchain semantics block. The
+convergence verdict was unaffected (CLEAR, correct) but the
+toolchain story was incomplete.
+
+**Fix (commit `085b8d3`, 2026-12-10).** Added `has_go` to
+`moabi-features.lua` toolchain detection:
+
+    has_go = data:find("go1.", 1, true) ~= nil
+             or data:find("Go build ID", 1, true) ~= nil
+
+**Verification (2026-12-10).** Four-way discrimination on three
+source-blind binaries:
+
+| Binary | has_gcc | has_rust | has_zig | has_go |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/testfiles/hello-go` | false | false | false | **true** |
+| `/usr/bin/gnuls` | false | false | false | false |
+| `/usr/bin/ls` | false | **true** | false | false |
+
+No cross-contamination. The all-false row for `gnuls` is correct —
+Ubuntu strips `.comment` from coreutils, so there is no provable
+GCC metadata. See V-002 in `VALIDATIONS.md`.
+
+**Status.** Implemented and verified 2026-12-10. Covers C, Rust,
+Zig, and Go — four toolchains, source-blind.
+
+
+## L-012: `has_zig` matches substring "zig" anywhere in binary data
+
+**Observed:** `src/moabi-features.lua` line ~65 uses
+`data:find("zig", 1, true) ~= nil` — a plain substring search for
+the three characters "zig". This matches "zigzag", "ziggurat",
+"buzzing", and any other word containing the sequence, producing
+a false `has_zig: true`.
+
+**Not yet observed on a real binary** — but it's the same class
+of over-broad heuristic as the `has_rust` suspicion before it
+was confirmed correct.
+
+**Proposed fix:** require a toolchain-specific marker, e.g.
+`data:find("zig0.", 1, true)` or `data:find("ZIG_", 1, true)`.
+
+**Status:** Open, low priority. No known false positive in the
+current fixture set.
+
