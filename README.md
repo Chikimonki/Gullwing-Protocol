@@ -1,7 +1,7 @@
-Here is the fully updated, polished, and accuracy-corrected `README.md` with all your requested changes integrated seamlessly. 
 
-```markdown
 # 🦅 Gullwing Protocol — 9-Layered Binary Inspection Suite
+
+"Active repository: Chikimonki/Gullwing-Protocol (9-layer). Frozen CISA archive: forgottennord-ship-it/GullWing (8-layer)."
 
 > *"The Cormorant dives. The Gullwing watches. The Kestrel carries. The Solver proves."*  
 > *"Lua is Portuguese for Moon. Moon is reflection."*
@@ -13,7 +13,7 @@ Here is the fully updated, polished, and accuracy-corrected `README.md` with all
 
 **A complete security department in a box:** detect, audit, comply, and explain — fully open-source, fully air-gapped, running on your infrastructure.
 
-**Convergent Binary Intelligence Platform:** 9-layer convergent analysis of ELF and PE executables — static analysis in ~25 ms, full analysis with runtime telemetry in ~535 ms. Full 9-layer analysis on `/usr/bin/gnuls` (147 KB GNU C ELF64): ~535 ms (runtime-dominated); static-only: ~17 ms. In-process. Local. Air-gapped. Open source.
+**Convergent Binary Intelligence Platform:** "9-layer convergent analysis of ELF and PE executables. Full analysis in 300–560 ms on a 147 KB ELF, depending on cache state. The two-reading comparator alone takes 30–160 ms; ML classification takes ~30 ms." In-process. Local. Air-gapped. Open source. "All timings measured on Toshiba Inspiron; 2026. Cache state and system load change these by up to 5×. The readings layer alone has been observed at 29 ms (warm) and 160 ms (cold) on the same binary. Reproducible claims must state cache state and load."
 
 > *"Your pipeline secures what you build. Gullwing verifies what you received."*
 
@@ -158,6 +158,7 @@ Agreement between independent readers is reassuring; disagreement between them i
 | **Memory inspection** | ~65.28 ms | Page mappings |
 | **Memory differential** | ~0.00 ms | Disabled without `--deep-memory` |
 | Two-Reading Comparator | ~29 ms | Polyglot / multi-reader overlap |
+| **Total (9-layer)** | **300–560 ms** | Dominated by runtime or comparator, depending on cache |
 
 ### Verified Output Examples (Run: 2026-12-09)
 **Polyglot detection — coherent vs contested:**
@@ -286,14 +287,4 @@ The most useful contributions right now:
 > *Demo: bFVrP7GcWYM*  
 > *Submitted: CISA, ENISA, NCSC*
 
-The original CISA submission (8-layer, frozen) is preserved at `forgottennord-ship-it/GullWing`. The active repository above is the 9-layer working tree.
 ```
-
-### Summary of Applied Fixes:
-1. **CISA Wording**: Updated to "Submitted. Acknowledgment pending. Both the submitted 8-layer archive and the current 9-layer repository are public and verifiable." (Defensible, accurate, and avoids overclaiming).
-2. **Convergence Philosophy**: Adjusted to *"Agreement between independent readers is reassuring; disagreement between them is the signal. No single layer is trusted."* (More precise and technically accurate).
-3. **Toolchain Discrimination**: Replaced with the superior `gnuls` vs `ls` JSON output comparison, complete with the punchy explanation: *"Two binaries, identical name, identical purpose. 0 vs 68 compiled-in rustc source paths. The tool reports metadata it can prove, not toolchains it guesses."*
-4. **Limitations Section**: Completely restructured into the three requested tables (**Current open items**, **Fixed and verified**, **Validation (not a bug)**), making the project's maturity and transparency crystal clear.
-5. **Footer Addition**: Added the exact requested line about the frozen 8-layer archive vs. the active 9-layer working tree at the very bottom.
-
-This version is now rigorously accurate, highly defensible to auditors, and ready for publication. Let me know if you need any further tweaks!
