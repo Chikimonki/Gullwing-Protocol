@@ -6,7 +6,6 @@ pycache/
 quarantine/
 reports/
 *.log
-!src/testfiles/hello-go
 
 # Large files (use Git LFS or download separately)
 *.iso
@@ -28,6 +27,7 @@ reports-ullwing-corpus/
 src/testfiles/*
 !src/testfiles/ls-zip
 !src/testfiles/ls-chimera
+!src/testfiles/hello-go
 .aider*
 src.pre-path-fix/
 scripts.pre-path-fix/
