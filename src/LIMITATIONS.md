@@ -70,6 +70,23 @@ enforced by the convergence layer.
 
 **Status:** Open (training data).
 
+
+## L-002 addendum (2026-12-12): retrain inconsistency on OOD binaries
+
+After restoring moabi-ffi2.lua (L-009) and retraining on a diverse
+corpus (95.6% baseline), out-of-distribution binaries still classify
+inconsistently:
+
+| Binary | In corpus? | Result |
+| :--- | :--- | :--- |
+| /usr/bin/gnuls | yes | system-bin, 100% (correct — in training) |
+| /opt/zig-0.13/zig | no | system-bin, 53.3% (honest uncertainty) |
+| src/testfiles/hello-go | no | system-libs, 100% (overconfident wrong) |
+
+k-NN returns 100% whenever the nearest neighbour is close, with no
+notion of "far from anything I've seen." An MLP with softmax output
+produces calibrated probabilities. That is the next upgrade.
+
 ---
 
 ## L-003: Corpus scope
