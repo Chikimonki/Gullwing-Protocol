@@ -214,6 +214,24 @@ magic byte check.
 
 **Status:** Open.
 
+## L-009 addendum (2026-12-12): root cause identified
+
+The zero section/import/export values are caused by the recovery
+quarantine of `moabi-ffi2.lua` on 2026-11-28. `moabi-features.lua`
+requires this module for `extract_elf_features` and
+`extract_dependency_features`; without it, the extractor falls
+through to the initialised zeros at line 50.
+
+`moabi-ffi2.lua` was present in the CISA-submitted archive
+(`GullWing-CISA-submitted/src/moabi-ffi2.lua`, 25,037 bytes) — it
+was not an opencode artifact. The `2` suffix caused it to be
+classified as a duplicate during quarantine; the diagnosis was
+incorrect for this file.
+
+**Fix:** restore `moabi-ffi2.lua` from
+`/mnt/d/dsh-work/opencode-artifacts/` (or the CISA archive). No
+code change required.
+
 ---
 
 ## L-010: novelty_ratio inconsistency — RESOLVED
