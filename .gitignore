@@ -6,6 +6,7 @@ pycache/
 quarantine/
 reports/
 *.log
+!src/testfiles/hello-go
 
 # Large files (use Git LFS or download separately)
 *.iso
