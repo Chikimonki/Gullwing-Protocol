@@ -60,7 +60,7 @@ local function handle_mcp()
     return 200, json.encode({
         schemaVersion = "1.0",
         tools = {
-            {name = "gullwing_reflect", description = "8-layer convergent binary analysis", inputSchema = {type = "object", properties = {path = {type = "string"}}, required = {"path"}}},
+            {name = "gullwing_reflect", description = "9-layer convergent binary analysis", inputSchema = {type = "object", properties = {path = {type = "string"}}, required = {"path"}}},
             {name = "gullwing_status", description = "Platform health check", inputSchema = {type = "object", properties = {}}},
         }
     })
@@ -124,22 +124,82 @@ local function handle_metamorph(params)
 end
 
 local function handle_llm(params)
-    local t = params.path or params.target; local q = params.question or "Analyze this binary."
-    if not t then return 400, json.encode({error="missing path"}) end
-    os.execute("luajit " .. shq(REFLECT) .. " " .. shq(t) .. " --static-only --json --model " .. shq(MODEL_PATH) .. " 2>/dev/null")
-    local n = t:match("([^/]+)$") or "?"; local ep = "/mnt/d/moabi/reports/" .. n .. ".evidence.json"
-    if not file_exists(ep) then return 500, json.encode({error="analysis failed"}) end
-    local f = io.open(ep); local ev = json.decode(f:read("*a")); f:close()
-    local c = ev.convergence or {}; local ml = ev.ml or {}; local id = ev.identity or {}; local sem = ev.semantics or {}
-    local libs = {}; if sem.libraries then for lib, v in pairs(sem.libraries) do if v then libs[#libs+1] = lib end end end
-    local prompt = string.format("Binary: %s | Size: %d bytes | Class: %s (%.1f%%) | Risk: %s | Libraries: %s | Signals: %s\n\nQuestion: %s\n\nProvide a clear security analysis in plain English.",
-        id.path or "?", id.size or 0, ml.class or "?", ml.confidence or 0, c.risk_tier or "?",
-        #libs>0 and table.concat(libs,", ") or "none", #(c.signals or {})>0 and table.concat(c.signals,"; ") or "none", q)
-    local tmp = os.tmpname(); local tf = io.open(tmp,"w"); tf:write(prompt); tf:close()
-    local oh = io.popen("ollama run phi4-mini < " .. shq(tmp) .. " 2>/dev/null")
-    local resp = oh:read("*a") or "No response from LLM."; oh:close(); os.remove(tmp)
-    return 200, json.encode({question=q, target=t, analysis=resp:gsub("^%s+",""):gsub("%s+$",""),
-        summary={class=ml.class, confidence=ml.confidence, risk=c.risk_tier, novelty=c.novelty_tier}})
+    local t = params.path or params.target
+    local q = params.question or "Analyze this binary."
+    if not t or t == "" then
+        return 400, json.encode({error="missing path"})
+    end
+
+    local cmd = "luajit " .. shq(REFLECT) .. " " .. shq(t)
+             .. " --static-only --json --model " .. shq(MODEL_PATH)
+             .. " 2>/dev/null"
+    local rh = io.popen(cmd, "r")
+    if not rh then
+        return 500, json.encode({error="reflect launch failed"})
+    end
+    local evidence_json = rh:read("*a")
+    rh:close()
+    if not evidence_json or #evidence_json < 10 then
+        return 500, json.encode({error="reflect produced no output"})
+    end
+
+    local prompt = [[You are explaining a Gullwing binary-analysis result.
+
+Rules:
+- convergence.risk_tier is the authoritative verdict: CLEAR = no structural risk; NOTABLE = weak; SUSPICIOUS = notable conflict; HOSTILE = strong.
+- Signals labelled "informational only" must not be used to override risk_tier.
+- "ML novelty uncorroborated" is informational; it is not evidence of malice.
+- Do not call a CLEAR binary malicious.
+- Keep the answer to 1-2 sentences.
+
+Question: ]] .. q .. "\n\nJSON:\n" .. evidence_json
+
+    local payload = json.encode({
+        model = "qwen3.5:9b",
+        messages = { { role = "user", content = prompt } },
+        think = false,
+        stream = false,
+        keep_alive = "30m",
+        options = { temperature = 0, num_predict = 500 },
+    })
+
+    local tmp = os.tmpname() .. ".llm.json"
+    local pf = io.open(tmp, "w")
+    if not pf then
+        return 500, json.encode({error="cannot write payload tmpfile"})
+    end
+    pf:write(payload)
+    pf:close()
+
+    local ch = io.popen(
+        "curl -s -X POST http://127.0.0.1:11434/api/chat"
+        .. " -H 'Content-Type: application/json'"
+        .. " -d @" .. shq(tmp) .. " 2>&1"
+    )
+    if not ch then
+        os.remove(tmp)
+        return 500, json.encode({error="curl to Ollama failed"})
+    end
+    local raw = ch:read("*a")
+    ch:close()
+    os.remove(tmp)
+
+    local ok, resp = pcall(json.decode, raw)
+    if not ok or type(resp) ~= "table" then
+        return 500, json.encode({error="invalid Ollama response", raw=tostring(raw):sub(1,200)})
+    end
+    if resp.error then
+        return 500, json.encode({error="Ollama error", detail=tostring(resp.error)})
+    end
+    if not resp.message or not resp.message.content then
+        return 500, json.encode({error="Ollama returned no message", raw=tostring(raw):sub(1,200)})
+    end
+
+    local content = resp.message.content or ""
+    return 200, json.encode({
+        analysis = content,
+        model = "qwen3.5:9b",
+    })
 end
 
 -- ============================================================================
@@ -200,7 +260,22 @@ local function start()
                 local clen = 0
                 while true do local hdr = client:receive("*l"); if not hdr or hdr == "" then break end; local cl = hdr:match("^Content%-Length:%s+(%d+)"); if cl then clen = tonumber(cl) end end
                 local body = clen > 0 and (client:receive(clen) or "") or ""
-                local params = {}; for k,v in body:gmatch("([^&=]+)=([^&]*)") do params[url_decode(k)] = url_decode(v) end
+        local params = {}
+        if body and #body > 0 then
+            -- JSON body (Content-Type: application/json) — one-line decode
+            if body:sub(1, 1) == "{" then
+                local ok, decoded = pcall(json.decode, body)
+                if ok and type(decoded) == "table" then
+                    params = decoded
+                end
+            end
+            -- Form-encoded fallback (a=b&c=d) — existing behaviour preserved
+            if next(params) == nil then
+                for k, v in body:gmatch("([^&=]+)=([^&]*)") do
+                    params[url_decode(k)] = url_decode(v)
+                end
+            end
+        end
                 local code, resp = 404, json.encode({error="not found"})
                 if path == "/status" then code, resp = handle_status()
                 elseif path == "/mcp" then code, resp = handle_mcp()
