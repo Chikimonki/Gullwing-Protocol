@@ -340,6 +340,13 @@ The changes detected are real (ELF type EXEC→DYN, memory regions
 9→14, executable regions 2→3) and are consistent with a normal
 version build. The verdict is wrong.
 
+**Second reproducer (2026-12-22):** `wld -l` libify of `/tmp/hello` → `/tmp/hello.so`.
+Same file, one structural transform, byte-identical apart from wld's edits.
+`gullwing delta` returns CRITICAL (weight 5.0): ELF type EXEC → DYN (2.0)
++ ML class system-libs → system-bin (3.0). Both changes are expected
+consequences of the transform. Cleanest possible demonstration that the
+verdict model conflates *legitimate transformation* with *suspicious change*.
+
 **Root cause:** delta weights every detected change as risk and has
 no concept of "expected version difference." In particular, ML
 class change `DLLs → Scripts` carries weight 3.0 — the highest
@@ -387,6 +394,23 @@ the bug is only visible on single-symlink invocations.
 targets.
 
 **Status:** Open.
+
+---
+
+## L-015: wcch header output is empty for libified binaries
+
+**Observed:** 2026-12-22
+
+`wld -l` libifies an executable but does not add entries to `.dynsym`
+— the application symbols stay in `.symtab`. `wcch` reads `.dynsym`,
+so header output for a libified binary is empty: `header_preview: ""`
+on `/wcc`.
+
+**Impact:** Cosmetic. Function listings use `nm` (regular `.symtab`)
+and work — `/wcc` on `/tmp/hello` reports `exported_functions: 1`,
+`function_list: ["main"]`. `build_flags` from `wldd` is unaffected.
+
+**Status:** Accepted — WCC behaviour, not a Gullwing bug. No fix.
 
 ---
 
