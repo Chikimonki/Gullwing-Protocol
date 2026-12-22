@@ -43,12 +43,25 @@ local function nl_summary(evidence)
 end
 
 local function handle_reflect(params)
-    local t = params.path or params.target; if not t or t == "" then return 400, json.encode({error="missing path"}) end
-    os.execute("luajit " .. shq(REFLECT) .. " " .. shq(t) .. " --static-only --json --model " .. shq(MODEL_PATH) .. " 2>/dev/null")
-    local n = t:match("([^/]+)$") or "?"; local ep = "/mnt/d/moabi/reports/" .. n .. ".evidence.json"
-    local f = io.open(ep,"r"); if not f then return 500, json.encode({error="failed"}) end
-    local ev = json.decode(f:read("*a")); f:close()
-    return 200, json.encode({evidence=ev, natural_language=nl_summary(ev)})
+    local t = params.path or params.target
+    if not t or t == "" then return 400, json.encode({error="missing path"}) end
+
+    local cmd = "luajit " .. shq(REFLECT) .. " " .. shq(t)
+             .. " --static-only --json --model " .. shq(MODEL_PATH)
+             .. " 2>/dev/null"
+    local rh = io.popen(cmd, "r")
+    if not rh then return 500, json.encode({error="reflect launch failed"}) end
+    local evidence_json = rh:read("*a"); rh:close()
+    if not evidence_json or #evidence_json < 10 then
+        return 500, json.encode({error="reflect produced no output"})
+    end
+
+    local ok, ev = pcall(json.decode, evidence_json)
+    if not ok or type(ev) ~= "table" then
+        return 500, json.encode({error="invalid reflect json"})
+    end
+
+    return 200, json.encode({evidence = ev, natural_language = nl_summary(ev)})
 end
 
 local function handle_status()
@@ -73,23 +86,36 @@ local function handle_health()
 end
 
 local function handle_nl(params)
-    local t = params.path; if not t then return 400, json.encode({error="missing path"}) end
-    os.execute("luajit " .. shq(REFLECT) .. " " .. shq(t) .. " --static-only --json --model " .. shq(MODEL_PATH) .. " 2>/dev/null")
-    local n = t:match("([^/]+)$") or "?"; local ep = "/mnt/d/moabi/reports/" .. n .. ".evidence.json"
-    local f = io.open(ep,"r"); if not f then return 500, json.encode({error="failed"}) end
-    local ev = json.decode(f:read("*a")); f:close()
+    local t = params.path or params.target
+    if not t or t == "" then return 400, json.encode({error="missing path"}) end
+
+    local cmd = "luajit " .. shq(REFLECT) .. " " .. shq(t)
+             .. " --static-only --json --model " .. shq(MODEL_PATH)
+             .. " 2>/dev/null"
+    local rh = io.popen(cmd, "r")
+    if not rh then return 500, json.encode({error="reflect launch failed"}) end
+    local evidence_json = rh:read("*a")
+    rh:close()
+    if not evidence_json or #evidence_json < 10 then
+        return 500, json.encode({error="reflect produced no output"})
+    end
+
+    local ok, ev = pcall(json.decode, evidence_json)
+    if not ok or type(ev) ~= "table" then
+        return 500, json.encode({error="invalid reflect json", raw=tostring(evidence_json):sub(1,200)})
+    end
+
     return 200, json.encode({summary=nl_summary(ev)})
 end
 
 local function handle_wcc(params)
     local t = params.path or params.target; if not t or t == "" then return 400, json.encode({error="missing path"}) end
     local n = t:match("([^/]+)$") or "?"; local lib = "/tmp/" .. n .. ".so"; local hdr = "/tmp/" .. n .. ".h"
-    os.execute("cp " .. shq(t) .. " " .. shq(lib) .. " 2>/dev/null"); os.execute("wld -libify " .. shq(lib) .. " 2>/dev/null")
+    os.execute("cp " .. shq(t) .. " " .. shq(lib) .. " 2>/dev/null"); os.execute("wld -l " .. shq(lib) .. " 2>&1")
     os.execute("wcch " .. shq(lib) .. " > " .. shq(hdr) .. " 2>/dev/null")
-    local fc, fs = 0, {}; local nm = io.popen("nm -D " .. shq(lib) .. " 2>/dev/null | grep ' T ' | head -20")
+    local fc, fs = 0, {}; local nm = io.popen("nm " .. shq(lib) .. " 2>/dev/null | awk '$2==\"T\" && $3 !~ /^_/' | head -20")
     if nm then for line in nm:lines() do local fn = line:match(" T (.+)$"); if fn then fs[#fs+1]=fn; fc=fc+1 end end; nm:close() end
-    os.execute("luajit " .. shq(REFLECT) .. " " .. shq(lib) .. " --static-only --json --model " .. shq(MODEL_PATH) .. " 2>/dev/null")
-    local wh = io.popen("wldd " .. shq(t) .. " 2>&1"); local bf = wh:read("*a"):gsub("%s+$",""); wh:close()
+    local wh = io.popen("wldd " .. shq(t) .. " 2>&1"); local bf = "" if wh then bf = (wh:read("*a")or ""):gsub("%s+$",""); wh:close() end
     local hc = ""; local hf = io.open(hdr,"r"); if hf then hc = hf:read("*a"):sub(1,2000); hf:close() end
     return 200, json.encode({original=t, libified=lib, header_file=hdr, exported_functions=fc, function_list=fs, build_flags=bf, header_preview=hc, note="wsh "..lib})
 end
@@ -97,8 +123,8 @@ end
 local function handle_wcc_deep(params)
     local t = params.path or params.target; if not t or t == "" then return 400, json.encode({error="missing path"}) end
     local n = t:match("([^/]+)$") or "?"; local lib = "/tmp/" .. n .. ".so"
-    os.execute("cp " .. shq(t) .. " " .. shq(lib) .. " 2>/dev/null"); os.execute("wld -libify " .. shq(lib) .. " 2>/dev/null")
-    local wh = io.popen("echo 'functions()' | wsh " .. shq(lib) .. " 2>/dev/null"); local out = wh:read("*a"); wh:close()
+    os.execute("cp " .. shq(t) .. " " .. shq(lib) .. " 2>/dev/null"); os.execute("wld -l " .. shq(lib) .. " 2>&1")
+    local wh = io.popen("echo 'functions()' | wsh " .. shq(lib) .. " 2>/dev/null"); local out = "" if wh then out = wh:read("*a") or ""; wh:close() end
     local total = tonumber(out:match("(%d+) functions matched") or "0")
     local fs = {}
     for line in out:gmatch("[^\n]+") do
@@ -106,7 +132,7 @@ local function handle_wcc_deep(params)
         if libn and fn and #fs < 200 then fs[#fs+1] = {library=libn:match("([^/]+)$") or libn, name=fn} end
     end
     if #fs == 0 then
-        local nm = io.popen("nm -D " .. shq(lib) .. " 2>/dev/null | grep ' T ' | head -200")
+        local nm = io.popen("nm " .. shq(lib) .. " 2>/dev/null | awk '$2==\"T\" && $3 !~ /^_/ {print $3}' | head -20")
         if nm then for line in nm:lines() do local fn = line:match(" T (.+)$"); if fn and not fn:match("^_") then fs[#fs+1]={library="direct", name=fn} end end; nm:close() end
         if total == 0 then local ch = io.popen("nm -D "..shq(lib).." 2>/dev/null | grep ' T ' | wc -l"); total = tonumber(ch:read("*a") or "0"); ch:close() end
     end
