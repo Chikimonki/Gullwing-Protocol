@@ -393,7 +393,10 @@ the bug is only visible on single-symlink invocations.
 <path>`), or add `-L` to the `find` invocation for single-file
 targets.
 
-**Status:** Open.
+**Fix (2026-12-23):** `realpath` resolves the target before `find`.
+Verified: `gullwing sbom /usr/bin/zig` → 1 component / 7 deps (was 0).
+
+**Status:** Fixed and verified 2026-12-23..
 
 ---
 

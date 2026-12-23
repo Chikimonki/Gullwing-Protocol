@@ -14,9 +14,17 @@ function M.main()
     local ui_port = "8080"
     local no_browser = false
     for i = 1, #arg do
-        if arg[i] == "--port" and arg[i+1] then api_port = arg[i+1] end
-        if arg[i] == "--ui-port" and arg[i+1] then ui_port = arg[i+1] end
-        if arg[i] == "--no-browser" then no_browser = true end
+        if arg[i] == "-h" or arg[i] == "--help" then
+            print("GULLWING-SERVE — start API (9393) + UI (8080) and open the browser")
+            print("Usage: gullwing serve [--port N] [--ui-port N] [--no-browser]")
+            print("  --port N        API port (default 9393)")
+            print("  --ui-port N     UI port (default 8080)")
+            print("  --no-browser    do not open the browser")
+            return 0
+        elseif arg[i] == "--port" and arg[i+1] then api_port = arg[i+1]
+        elseif arg[i] == "--ui-port" and arg[i+1] then ui_port = arg[i+1]
+        elseif arg[i] == "--no-browser" then no_browser = true
+        end
     end
 
     -- 1. Start API server (moabi-serve.lua) in background
