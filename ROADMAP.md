@@ -9,11 +9,6 @@
 - **Trust packet** — `SECURITY.md`, `THREAT_MODEL.md`, `BENCHMARKS.md`,
   this file, `CHANGELOG.md`; claim labels (Measured / Reproducible /
   Concept) across the kept READMEs; repo description + topics
-- **L-013** — `gullwing delta` flags a legitimate version upgrade as
-  CRITICAL (Zig 0.13 → 0.14 test). Three-tier verdict needed:
-  IDENTICAL / DIFFERENT_VERSION / SUSPICIOUS_CHANGE
-- **L-014** — `gullwing sbom` returns zero components for a symlink
-  path (`find` does not follow symlinks; `realpath` / `find -L`)
 - **`signals: {}` → `[]`** — empty Lua table encodes as `{}`; the agent
   schema expects an array. Either fix at the encoder
   (`moabi-evidence.lua`) or accept both in the agent schema

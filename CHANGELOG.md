@@ -86,6 +86,8 @@ separate tag — see `[1.0.0-cra]` below.
   `gnuls`, `ls` → `false`.
 - **L-012** — `has_zig` substring concern: tested on Zig 0.13 / 0.14;
   matches are genuine Zig compiler markers. Resolved, no fix.
+- **L-013** — delta verdict tiers: IDENTICAL / DIFFERENT VERSION / SUSPICIOUS / CRITICAL; ML weighted 0; capability changes escalate
+- **L-014** — sbom `realpath` resolves symlink targets (`/usr/bin/zig` → 1 component, was 0)
 - **reflect `--json`** — JSON to stdout, not to `/mnt/d/moabi/reports/`
   (the path no longer exists after the recovery; the old write path
   is gone)
