@@ -18,9 +18,9 @@ C header generation	WCC wcch
 Build flag extraction	WCC wldd
 That's 15 capabilities. The Cormorant dives deeper than any single tool in existence.
 
-Chapter 1
+Chapter 1 The Gullwing Protocol
 
-**The Cormorant** is a highly specialized, proprietary binary analysis and manipulation platform that integrates the **Witchcraft Compiler Collection (WCC)** with a custom suite of tools branded as **Gullwing**.
+**The Cormorant** is a highly specialized, open-source binary analysis and manipulation platform that integrates the **Witchcraft Compiler Collection (WCC)** with a custom suite of tools branded as **Gullwing**.
 
 Based on the capabilities listed, here is how **The Cormorant** synthesizes existing technologies into a unified workflow:
 
