@@ -367,6 +367,26 @@ changes not explained by a version bump (altered DT_NEEDED on a
 same-size binary, new network syscalls in a previously air-gapped
 tool).
 
+**Fix (2026-12-23, `moabi-delta.lua` v1.1):** rules are tagged
+`build` (structural variance — counts, entropy, memory-region counts,
+PIE flag), `capability` (new libraries/symbols, new syscalls, RWX,
+ELF toggle) or `info` (ML — weight 0, consistent with `converge()`).
+Verdict tiers: IDENTICAL / NO STRUCTURAL CHANGE / INFORMATIONAL
+DIFFERENCE / DIFFERENT VERSION (build-shape only) / SUPPLY CHAIN
+CHANGE — SUSPICIOUS (capability change, weight < 3.0) / SUPPLY
+CHAIN CHANGE — CRITICAL (capability change, weight >= 3.0).
+
+**Verification (2026-12-23).**
+
+| Pair | Before | After |
+| :--- | :--- | :--- |
+| Zig 0.13 → Zig 0.14 | CRITICAL (weight 8.5) | DIFFERENT VERSION — expected build variance (5.5) |
+| `hello` → `hello.so` (wld -l) | CRITICAL (weight 5.0) | DIFFERENT VERSION — expected build variance (2.0) |
+| `gnuls` → `wget` (libssl/libcrypto toggled) | — | SUPPLY CHAIN CHANGE — CRITICAL |
+| self-delta | IDENTICAL | IDENTICAL |
+
+**Status:** Fixed and verified 2026-12-23.
+
 **Status:** Open (false positive on known-good input).
 
 ---

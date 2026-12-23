@@ -175,11 +175,21 @@ local function main()
     print("========================================================")
     print("  Scanning: " .. dir)
 
+    -- Resolve a symlink target (L-014): find does not follow symlinks,
+    -- so a symlink path returns zero files. realpath first.
+    local scan_path = dir
+    local rp = io.popen("realpath " .. shq(dir) .. " 2>/dev/null")
+    if rp then
+        local resolved = rp:read("*l")
+        rp:close()
+        if resolved and #resolved > 0 then scan_path = resolved end
+    end
+
     local find_cmd
     if recursive then
-        find_cmd = "find " .. shq(dir) .. " -type f 2>/dev/null"
+        find_cmd = "find " .. shq(scan_path) .. " -type f 2>/dev/null"
     else
-        find_cmd = "find " .. shq(dir) .. " -maxdepth 1 -type f 2>/dev/null"
+        find_cmd = "find " .. shq(scan_path) .. " -maxdepth 1 -type f 2>/dev/null"
     end
 
     local p = io.popen(find_cmd)
