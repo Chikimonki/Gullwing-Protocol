@@ -437,6 +437,35 @@ and work — `/wcc` on `/tmp/hello` reports `exported_functions: 1`,
 
 ---
 
+## L-016: LuaJIT `semantics.libraries` omits `ld-linux-x86-64.so.2`
+
+**Observed:** 2026-12-23
+
+`readelf -d /usr/bin/ls` shows **6** DT_NEEDED entries — `libsystemd.so.0`,
+`libselinux.so.1`, `libgcc_s.so.1`, `libm.so.6`, `libc.so.6`, and
+`ld-linux-x86-64.so.2`. The LuaJIT `semantics.libraries` map reports 5 of
+them — `ld-linux-x86-64.so.2` is missing.
+
+**Diagnosis:** the Zig feature extractor (`moabi-ffi2`'s
+`extract_dependency_features` → `d.libs`) does not include
+`ld-linux-x86-64.so.2`. The `sbom` path has this entry because
+`moabi-sbom.lua` reads `readelf -d` directly (L-008); the `reflect` path
+does not.
+
+**Confirmation:** the Rust rebuild (goblin) reports all 6 — verified by
+differential (goblin's `elf.libraries` is the DT_NEEDED list; the
+value is a genuine NEEDED entry, not the PT_INTERP interpreter —
+`elf.interpreter` is the full path `/lib64/ld-linux-x86-64.so.2`,
+separate field).
+
+**Proposed fix:** make `library_map` in `moabi-reflect.lua` read
+`readelf -d` directly — same `dt_needed` helper as `moabi-sbom.lua`
+(L-008) — instead of `result.libs` from the Zig path.
+
+**Status:** Open.
+
+---
+
 ## How to cite this file
 
 If citing Gullwing in a paper, audit report, or regulatory
