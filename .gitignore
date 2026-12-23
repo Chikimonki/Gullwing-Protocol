@@ -32,3 +32,22 @@ src/testfiles/*
 src.pre-path-fix/
 scripts.pre-path-fix/
 CISA-ENISA.txt
+
+gullwing-out.json
+any.png
+queue.jsonl
+raw.jsonl
+digest.jsonl
+decisions.jsonl
+wcc/
+
+# Test artifacts — not source
+gullwing-out.json
+any.png
+queue.jsonl
+raw.jsonl
+digest.jsonl
+decisions.jsonl
+
+# Third-party source clone (WCC installed system-wide, not vendored)
+wcc/
